@@ -66,22 +66,6 @@ SOCIAL = {
 def footer_html(base):
     return f'''
 <footer class="site-footer">
-  <div class="ft-cols">
-    <div class="ft-left">
-      <div class="ft-brand">Yawar Hussain</div>
-      <p>Specialist, Infrastructure Hazard Monitoring<br>HydroResearch, Stockholm, Sweden</p>
-    </div>
-    <ul>
-      <li><a href="{base}works/index.html">Works</a></li>
-      <li><a href="{base}fieldwork/index.html">Fieldwork</a></li>
-      <li><a href="{base}blog/index.html">Blog</a></li>
-      <li><a href="{base}publications/index.html">Publications</a></li>
-    </ul>
-    <ul>
-      <li><a href="{base}news/index.html">News</a></li>
-      <li><a href="{base}files/cv.pdf">CV</a></li>
-    </ul>
-  </div>
   <img class="ft-anim" data-t="teal" src="{base}images/hydroresearch-logo-animated-teal.svg" alt="HydroResearch" width="1055" height="450" loading="lazy" />
   <img class="ft-anim" data-t="coffee" src="{base}images/hydroresearch-logo-animated-coffee.svg" alt="HydroResearch" width="1055" height="450" loading="lazy" />
   <img class="ft-anim" data-t="camera" src="{base}images/hydroresearch-logo-animated-camera.svg" alt="HydroResearch" width="1055" height="450" loading="lazy" />

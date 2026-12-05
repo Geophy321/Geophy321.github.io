@@ -206,9 +206,11 @@ body{font-size:17px}
 .hero::after{background:linear-gradient(0deg,rgba(24,32,50,.82),rgba(24,32,50,0) 72%)}
 .hero h1{font-size:34px;margin-bottom:12px}
 .hero p,.hero-txt p{font-size:16px;line-height:1.45;margin:0 0 18px}
-.btn,.ghost{font-size:15px;padding:12px 20px}
-.brand{padding:10px 14px;font-size:16px}
-.burger{padding:13px 15px}
+.btn,.ghost{font-size:13px;padding:8px 15px}
+.brand{padding:7px 12px;font-size:13px}
+.burger{padding:9px 11px}
+.burger span{width:16px}
+.theme-btn{transform:scale(.8);transform-origin:center}
 .rb{border-radius:22px}
 .rib{height:150px}
 .rib .c{width:18.5vw;padding:6px;border-radius:9px}
@@ -242,13 +244,13 @@ body{font-size:17px}
 .site-footer{padding:26px 18px 22px}
 .ft-cols{gap:18px}
 .ft-left p,.site-footer p{font-size:15px;margin:0 0 14px}
-.ft-brand,.site-footer ul a,.site-footer .ghost.light{font-size:15px;padding:10px 18px}
+.ft-brand,.site-footer ul a,.site-footer .ghost.light{font-size:13px;padding:8px 15px}
 .site-footer ul{gap:8px}
 .site-footer .ft-bottom{margin-top:22px;gap:14px}
 .site-footer p.ft-legal{font-size:13px}
 .ft-icons{gap:8px}
-.ft-icons a:not(.ghost),.ft-icons .ft-chat,.site-footer ul .ft-social a{width:42px;height:42px}
-.ft-icons svg{width:20px;height:20px}
+.ft-icons a:not(.ghost),.ft-icons .ft-chat,.site-footer ul .ft-social a{width:34px;height:34px}
+.ft-icons svg{width:16px;height:16px}
 .figs{margin-top:8px}.head{gap:8px;margin-bottom:18px}.intro p{margin:0}.box>.big{margin-top:6px}
 main.wrap > h3.page-heading,.page-heading{font-size:32px;margin:18px 4px 16px}
 article .page-heading{font-size:26px}
