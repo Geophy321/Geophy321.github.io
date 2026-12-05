@@ -209,14 +209,14 @@ body{font-size:17px}
 .btn,.ghost{font-size:15px;padding:12px 20px}
 .brand{padding:10px 14px;font-size:16px}
 .burger{padding:13px 15px}
-.rb{border-radius:28px}
-.rib{height:340px}
-.rib .c{width:58vw;padding:14px}
-.rib .c span{font-size:16px}
-.rib .c small{font-size:12px}
-.rib .c b{font-size:12px;padding:6px 10px}
-.rb-arrow{width:38px;height:38px;margin-top:-19px}
-.rb-arrow svg{width:18px;height:18px}
+.rb{border-radius:22px}
+.rib{height:150px}
+.rib .c{width:18.5vw;padding:6px;border-radius:9px}
+.rib .c span{font-size:7.5px;line-height:1.15;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rib .c small{display:none}
+.rib .c b{font-size:7px;padding:3px 5px}
+.rb-arrow{width:26px;height:26px;margin-top:-13px}
+.rb-arrow svg{width:12px;height:12px}
 .intro{padding:28px 4px 24px}
 .intro h2{font-size:32px}
 .intro p,.head p,.box p{font-size:17px;line-height:1.5}
@@ -225,12 +225,17 @@ body{font-size:17px}
 .big{margin-bottom:0}
 .big .cap{font-size:20px;left:18px;right:18px;bottom:16px}
 .figs{padding:26px 18px;border-radius:20px}
-.stats{gap:20px 14px}
+.stats{grid-template-columns:repeat(4,1fr)!important;gap:8px}
 .stat{border-left-width:5px;padding-left:12px}
-.stat .n,.figs .stat .n{font-size:28px;line-height:1.1}
-.stat .l,.figs .stat .l{font-size:13px;line-height:1.35}
-.stat{padding-left:10px;border-left-width:4px}
-.mcards{grid-template-columns:repeat(2,1fr);gap:20px 12px}
+.stat .n,.figs .stat .n{font-size:21px;line-height:1.1}
+.stat .l,.figs .stat .l{font-size:10px;line-height:1.25}
+.stat{padding-left:6px;border-left-width:3px}
+.figs{padding:20px 12px}
+.mcards{grid-template-columns:repeat(4,1fr);gap:8px}
+.mc .tile{border-radius:8px}
+.mc h3{font-size:10.5px;line-height:1.2;margin:8px 0 0;text-align:center;justify-content:center}
+.mc h3 svg,.mc h3 .arr{display:none}
+.mc p{display:none}
 .mc h3{font-size:18px;margin:12px 0 6px;gap:5px}
 .mc p{font-size:14px;line-height:1.4}
 .mc .tile{border-radius:10px}
