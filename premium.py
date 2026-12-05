@@ -268,7 +268,10 @@ article .page-heading{font-size:26px}
 .pub-list li{font-size:15px}
 .contact-grid p{font-size:16px}
 .contact-grid h2{font-size:26px}
-#chat-panel{width:calc(100vw - 20px);height:min(470px,calc(100vh - 100px))}
+#chat-panel{inset:0;right:0;bottom:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;z-index:60}
+body:has(#chat-panel.open) #chat-fab{display:none}
+.chat-head{padding:14px 16px}
+.chat-close{font-size:30px;padding:4px 12px}
 }
 '''
 
