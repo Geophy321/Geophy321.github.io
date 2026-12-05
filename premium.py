@@ -227,8 +227,9 @@ body{font-size:17px}
 .figs{padding:26px 18px;border-radius:20px}
 .stats{gap:20px 14px}
 .stat{border-left-width:5px;padding-left:12px}
-.stat .n{font-size:38px}
-.stat .l,.figs .stat .l{font-size:14px}
+.stat .n,.figs .stat .n{font-size:28px;line-height:1.1}
+.stat .l,.figs .stat .l{font-size:13px;line-height:1.35}
+.stat{padding-left:10px;border-left-width:4px}
 .mcards{grid-template-columns:repeat(2,1fr);gap:20px 12px}
 .mc h3{font-size:18px;margin:12px 0 6px;gap:5px}
 .mc p{font-size:14px;line-height:1.4}
@@ -244,6 +245,21 @@ body{font-size:17px}
 .ft-icons a:not(.ghost),.ft-icons .ft-chat,.site-footer ul .ft-social a{width:42px;height:42px}
 .ft-icons svg{width:20px;height:20px}
 .figs{margin-top:8px}.head{gap:8px;margin-bottom:18px}.intro p{margin:0}.box>.big{margin-top:6px}
+main.wrap > h3.page-heading,.page-heading{font-size:32px;margin:18px 4px 16px}
+article .page-heading{font-size:26px}
+.grid2{gap:12px}
+.grid-card{padding:18px 16px}
+.grid-card p,.grid-desc{font-size:15px;line-height:1.45}
+.grid-card h3{font-size:19px}
+.post-card-cover{height:150px}
+.post-card-body{padding:16px}
+.post-title{font-size:20px}
+.post-summary{font-size:15px}
+.post-body{font-size:16.5px;line-height:1.65}
+.post-cover{max-height:220px;margin-bottom:18px}
+.pub-list li{font-size:15px}
+.contact-grid p{font-size:16px}
+.contact-grid h2{font-size:26px}
 #chat-panel{width:calc(100vw - 20px);height:min(470px,calc(100vh - 100px))}
 }
 '''
