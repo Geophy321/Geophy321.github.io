@@ -51,7 +51,9 @@ FIELDWORK = ['Field DAS installation at the Y1 mine, Sweden.',
  'Geophysical data acquisition at the San Andres landslide in El Hierro, '
  'Spain.']
 
-PROJECTS = [('flask',
+PROJECTS = [
+    ("flask", "Embankment Dam Monitoring with Passive Ambient Seismic Noise, Interferometry and MASW",
+     "Ambient seismic noise recorded with distributed acoustic sensing (DAS) on an embankment dam, using Silixa multi-gauge-length interrogators. Data were processed with a mix of open-source and commercial software."),('flask',
   'Hanging Wall Monitoring by DAS',
   'DAS survey for hanging-wall stability '
   'monitoring, combining passive ambient-noise interferometry (dv/v, '
@@ -97,6 +99,15 @@ EDUCATION = [('Ph.D., Geotechnical Engineering',
   'Quaid-i-Azam University, Islamabad, Pakistan'),
  ('M.Sc., Geophysics',
   'Quaid-i-Azam University, Islamabad, Pakistan')]
+
+TEACHING = [('Instructor, Non-Credit Seminar on Earthquake Seismology',
+  'University of Texas at Dallas, 2025. Introduced students from several '
+  'disciplines to the fundamentals of earthquake seismology and '
+  'human-induced seismicity, with a guest lecture and two hands-on field '
+  'activities: a campus-wide seismic node deployment, and a '
+  'building-response experiment using nodes installed across five floors of '
+  'a UTD building.',
+  'https://nsm.utdallas.edu/utd-students-explore-science-of-earthquakes/')]
 
 CONFERENCES = ['Human-Induced Seismicity Front in Texas and Risk Preparedness, 2025 NSF '
  'GAGE/SAGE Community Science Workshop, USA (poster).',
@@ -354,4 +365,3 @@ PUBLICATIONS = {'Climate Change and Water Resources': [('Hussain, et al. (2017).
                     'sediment deposition, Tarimba Cave, Central Brazil. '
                     'Quaternary International.',
                     'https://www.sciencedirect.com/science/article/abs/pii/S104061822100029X')]}
-TEACHING = []

@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""Build the static site into dist/.
+
+    pip install -r requirements.txt
+    python build.py
+    python -m http.server -d dist 8000     # preview at http://localhost:8000
+
+Add a blog post: copy content/posts/_template.md to
+content/posts/YYYY-MM-DD-my-post.md, fill it in, run `python build.py` again
+(or just push — the GitHub Actions workflow does this for you, see README).
+No other file needs to change; the post appears on the Blog page automatically.
+"""
+import json
+import re
+import shutil
+from pathlib import Path
+import markdown
+
+import theme
+import slides
+import data
+import kb
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "dist"
+POSTS_DIR = ROOT / "content/posts"
+NEWS_DIR = ROOT / "content/news"
+
+
+def reading_time(body_html):
+    text = re.sub(r"<[^>]+>", " ", body_html)
+    words = len(text.split())
+    minutes = max(1, round(words / 200))
+    return f"{minutes} min read"
+
+
+def load_posts():
+    posts = []
+    for f in sorted(POSTS_DIR.glob("*.md")):
+        if f.name.startswith("_"):
+            continue  # _template.md and similar are skipped
+        md = markdown.Markdown(extensions=["meta", "extra"])
+        body_html = md.convert(f.read_text(encoding="utf-8"))
+        meta = md.Meta or {}
+        posts.append({
+            "slug": f.stem,
+            "title": meta.get("title", [f.stem])[0],
+            "date": meta.get("date", [""])[0],
+            "summary": meta.get("summary", [""])[0],
+            "cover": meta.get("cover", [""])[0],
+            "body_html": body_html,
+        })
+        posts[-1]["reading_time"] = reading_time(body_html)
+    posts.sort(key=lambda p: p["date"], reverse=True)
+    return posts
+
+
+def load_news():
+    news = []
+    if NEWS_DIR.exists():
+        for f in sorted(NEWS_DIR.glob("*.md")):
+            if f.name.startswith("_"):
+                continue  # _template.md and similar are skipped
+            md = markdown.Markdown(extensions=["meta", "extra"])
+            body_html = md.convert(f.read_text(encoding="utf-8"))
+            meta = md.Meta or {}
+            news.append({
+                "slug": f.stem,
+                "title": meta.get("title", [f.stem])[0],
+                "date": meta.get("date", [""])[0],
+                "summary": meta.get("summary", [""])[0],
+                "cover": meta.get("cover", [""])[0],
+                "body_html": body_html,
+            })
+            news[-1]["reading_time"] = reading_time(body_html)
+    news.sort(key=lambda n: n["date"], reverse=True)
+    return news
+
+
+def post_card(item, cover_prefix, href, index=0, animate=False, extra_class=""):
+    if item["cover"]:
+        thumb = f'<div class="post-card-cover" style="background-image:url(\'{cover_prefix}{item["cover"]}\')"></div>'
+    else:
+        thumb = f'<div class="post-card-cover post-card-cover-empty">{theme.ICON_PEN}</div>'
+    cls = "post-card" + (f" {extra_class}" if extra_class else "")
+    style = ""
+    if animate:
+        # Cycle through 4 entry directions so consecutive articles feel varied:
+        # left, right, top, bottom.
+        directions = [(-40, 0), (40, 0), (0, -30), (0, 30)]
+        fx, fy = directions[index % 4]
+        delay = min(index * 0.25, 1.5)
+        cls += " news-fly"
+        style = f' style="--d:{delay:.2f}s;--fx:{fx}px;--fy:{fy}px"'
+    return f'''<a class="{cls}"{style} href="{href}">
+  {thumb}
+  <div class="post-card-body">
+    <div class="post-date">{theme.esc(item["date"])} &middot; {theme.esc(item["reading_time"])}</div>
+    <div class="post-title">{theme.esc(item["title"])}</div>
+    <div class="post-summary">{theme.esc(item["summary"])}</div>
+  </div>
+</a>'''
+
+
+def news_index_page(news):
+    if not news:
+        body = f'''<div class="empty-state">
+  <div class="grid-thumb" style="margin:0 auto 12px">{theme.ICON_PEN}</div>
+  <p>No news yet — updates on new publications, project milestones and other announcements
+  will show up here.</p>
+</div>'''
+    else:
+        cards = "".join(post_card(n, "../", f'{n["slug"]}/index.html', i, animate=True) for i, n in enumerate(news))
+        body = f'<div class="grid-auto post-grid">{cards}</div>'
+    return f'''
+<h3 class="page-heading">News</h3>
+{body}
+'''
+
+
+def news_item_page(n):
+    cover_html = f'<img class="post-cover" src="../../{n["cover"]}" alt="" />' if n["cover"] else ""
+    return f'''
+<article>
+  {cover_html}
+  <h3 class="page-heading">{theme.esc(n["title"])}</h3>
+  <p class="post-date">{theme.esc(n["date"])} &middot; {theme.esc(n["reading_time"])}</p>
+  <div class="post-body">{n["body_html"]}</div>
+  <p><a href="../index.html">&larr; Back to News</a></p>
+</article>
+'''
+
+
+def story_cards(items):
+    """Overlay cards for the home 'Blog & news' strip (blog posts first; news
+    items that duplicate a post title are skipped)."""
+    seen, out = set(), []
+    for kind, item in items:
+        if item["title"] in seen:
+            continue
+        seen.add(item["title"])
+        img = f'<img src="{item["cover"]}" alt="" loading="lazy" />' if item["cover"] else ""
+        out.append(f'''<a class="story" href="{kind}/{item["slug"]}/index.html">
+  {img}
+  <h3><small>{theme.esc(item["date"])}</small>{theme.esc(item["title"])}</h3>
+</a>''')
+    return "".join(out)
+
+
+def home_page(posts, news):
+    extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
+    methods = [
+        ("images/fig05-das.svg", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
+        ("images/fig06-ambient-noise.svg", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
+        ("images/fig07-masw.svg", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
+        ("images/fig08-gpr-ert.svg", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
+    ]
+    method_cards = "".join(
+        f'''<a class="mc" href="{href}"><div class="tile"><img src="{img}" alt="" loading="lazy" /></div>
+  <h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
+        for img, title, desc, href in methods)
+    nav_cards = "".join(
+        f'''<a class="nav-card" href="{href}"><h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
+        for href, title, desc in [
+            ("fieldwork/index.html", "Fieldwork", "DAS/DTS installs, seismic surveys, geohazard site work"),
+            ("works/index.html#projects", "Projects &amp; grants", "Dam monitoring, hanging-wall monitoring, funded work"),
+            ("publications/index.html", "Publications", "35+ peer-reviewed papers on Scopus"),
+            ("works/index.html#editorial", "Editorial &amp; teaching", "Handling Editor, Seismica; Associate Editor, IJEEG"),
+        ])
+    seen_t = set()
+    ribbon = ""
+    for kind, item in [("blog", p) for p in posts] + [("news", n) for n in news]:
+        if item["title"] in seen_t:
+            continue
+        seen_t.add(item["title"])
+        cover = f'<img src="{item["cover"]}" alt="" decoding="async" />' if item["cover"] else ""
+        ribbon += (f'<a class="c" href="{kind}/{item["slug"]}/index.html">{cover}<b>{"Blog" if kind == "blog" else "News"}</b>'
+                   f'<div><small>{theme.esc(item["date"])}</small><span>{theme.esc(item["title"])}</span></div></a>')
+    stories = story_cards([("blog", p) for p in posts] + [("news", n) for n in news])
+    return f'''
+<section class="hero">
+  <img src="images/fig01-hero.jpg" alt="" width="1910" height="1000" />
+  <div class="hero-txt">
+    <p>Geophysicist working on fibre-optic sensing, passive seismic methods and geohazard monitoring of infrastructure.</p>
+    <a class="btn" href="files/cv.pdf" target="_blank" rel="noopener">Download CV</a>
+  </div>
+</section>
+
+<section class="rb" aria-label="Latest blog and news"><div class="rib">{ribbon}</div></section>
+
+<section class="intro">
+  <h2>Fibre-optic sensing and <em>geohazard</em> monitoring</h2>
+  <div>
+    <p>Geophysicist specialising in near-surface geophysics and infrastructure hazard monitoring, with over 15 years of experience across Brazil, Belgium, Italy, the US and Sweden. Now at HydroResearch, Stockholm.</p>
+  </div>
+</section>
+
+<section class="box">
+  <div class="head"><h2>Research and professional work</h2>
+    <p>Explore the fieldwork, projects and grants, publications, editorial roles and teaching behind the work.</p></div>
+  <a class="big" href="fieldwork/index.html"><img src="images/fig02-research.jpg" alt="" loading="lazy" />{extra_slides}
+    <span class="cap">Fieldwork {theme.ICON_ARROW}</span></a>
+</section>
+
+<section class="figs">
+  <div class="stats">
+    <div class="stat"><div class="n">15+</div><div class="l">Years of experience</div></div>
+    <div class="stat"><div class="n">35+</div><div class="l">Peer-reviewed papers</div></div>
+    <div class="stat"><div class="n">19</div><div class="l">H-index (Scopus)</div></div>
+    <div class="stat"><div class="n">1284</div><div class="l">Citations (Scopus)</div></div>
+  </div>
+</section>
+
+<section class="box">
+  <div class="head"><h2>Methods</h2>
+    <div><p>Distributed fibre-optic sensing, passive seismic, surface-wave and radar methods, applied from field deployment through to interpretation.</p>
+    <a class="ghost" href="works/index.html#projects">See projects {theme.ICON_ARROW}</a></div></div>
+  <div class="mcards">{method_cards}</div>
+</section>
+
+'''
+
+
+def works_page():
+    employment_cards = "".join(
+        theme.static_card("briefcase", theme.role_title(bold), desc)
+        for bold, desc in data.EMPLOYMENT
+    )
+    project_cards = "".join(
+        theme.static_card(icon, title, desc) for icon, title, desc in data.PROJECTS
+    )
+    def editorial_line(role, org, url):
+        org_html = theme.esc(org)
+        if url:
+            org_html = f'<a href="{theme.esc(url)}" target="_blank" rel="noopener">{org_html}</a>'
+        return f'<li><b>{theme.esc(role)}</b> — {org_html}</li>'
+    editorial_items = "".join(editorial_line(role, org, url) for role, org, url in data.EDITORIAL)
+    education_items = "".join(
+        f'<li>{theme.esc(deg)} — {theme.esc(place)}</li>'
+        for deg, place in data.EDUCATION
+    )
+    def teaching_line(role, desc, url):
+        line = f'<li><b>{theme.esc(role)}</b> — {theme.esc(desc)}'
+        if url:
+            line += f' <a href="{theme.esc(url)}" target="_blank" rel="noopener">(read more)</a>'
+        return line + '</li>'
+    teaching_items = "".join(teaching_line(role, desc, url) for role, desc, url in data.TEACHING)
+    conferences_items = "".join(f'<li>{theme.esc(c)}</li>' for c in data.CONFERENCES)
+    return f'''
+<h3 class="page-heading">Works</h3>
+
+<h4 class="sub-heading">Employment</h4>
+{theme.grid(employment_cards)}
+
+<hr class="divider" />
+<h4 class="sub-heading" id="projects">Projects &amp; Grants</h4>
+{theme.grid(project_cards)}
+
+<hr class="divider" />
+<h4 class="sub-heading" id="editorial">Editorial Contributions</h4>
+{theme.plain_list(editorial_items)}
+
+<hr class="divider" />
+<h4 class="sub-heading">Education</h4>
+{theme.plain_list(education_items)}
+
+<hr class="divider" />
+<h4 class="sub-heading" id="teaching">Teaching</h4>
+{theme.plain_list(teaching_items)}
+
+<hr class="divider" />
+<h4 class="sub-heading">Selected Conferences</h4>
+{theme.plain_list(conferences_items)}
+'''
+
+
+def fieldwork_page():
+    cards = "".join(theme.static_card("pin", "", item) for item in data.FIELDWORK)
+    return f'''
+<h3 class="page-heading">Fieldwork</h3>
+<p class="para">Field deployments spanning dam and mine monitoring, seismic surveys and geohazard site
+investigations across Sweden, Italy, Belgium, Spain, Brazil and the United States.</p>
+{theme.grid(cards)}
+'''
+
+
+def publications_page():
+    return f'''
+<h3 class="page-heading">Publications</h3>
+<p class="para">35+ peer-reviewed papers (Scopus H-index 19, 1284 citations), grouped by topic.</p>
+{theme.pubs_accordion(data.PUBLICATIONS)}
+'''
+
+
+def blog_index_page(posts):
+    if not posts:
+        body = f'''<div class="empty-state">
+  <div class="grid-thumb" style="margin:0 auto 12px">{theme.ICON_PEN}</div>
+  <p>No posts yet — this space is reserved for write-ups on fibre-optic sensing, near-surface geophysics
+  and fieldwork notes. Check back soon, or get in touch if you&apos;d like to be notified.</p>
+  <div class="center-cta"><a class="btn" href="mailto:yawar.pgn@gmail.com">{theme.ICON_MAIL} Notify me</a></div>
+</div>'''
+    else:
+        cards = "".join(post_card(p, "../", f'{p["slug"]}/index.html', i) for i, p in enumerate(posts))
+        body = f'<div class="grid-auto post-grid">{cards}</div>'
+    return f'''
+<h3 class="page-heading">Blog</h3>
+{body}
+'''
+
+
+def post_page(p):
+    cover_html = f'<img class="post-cover" src="../../{p["cover"]}" alt="" />' if p["cover"] else ""
+    return f'''
+<article>
+  {cover_html}
+  <h3 class="page-heading">{theme.esc(p["title"])}</h3>
+  <p class="post-date">{theme.esc(p["date"])} &middot; {theme.esc(p["reading_time"])}</p>
+  <div class="post-body">{p["body_html"]}</div>
+  <p><a href="../index.html">&larr; Back to Blog</a></p>
+</article>
+'''
+
+
+def build():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    (OUT / "assets/css").mkdir(parents=True)
+    (OUT / "assets/js").mkdir(parents=True)
+    (OUT / "works").mkdir(parents=True)
+    (OUT / "fieldwork").mkdir(parents=True)
+    (OUT / "publications").mkdir(parents=True)
+    (OUT / "blog").mkdir(parents=True)
+    (OUT / "news").mkdir(parents=True)
+
+    (OUT / "assets/css/main.css").write_text(theme.CSS)
+    (OUT / "assets/js/main.js").write_text(theme.SCRIPT)
+    shutil.copytree(ROOT / "images", OUT / "images")  # profile photo + any blog-post images
+    slides.process(ROOT, OUT)
+    if (ROOT / "files").exists():
+        shutil.copytree(ROOT / "files", OUT / "files")  # CV and other downloadable documents
+    (OUT / ".nojekyll").write_text("")  # tell GitHub Pages this isn't a Jekyll site
+
+    posts = load_posts()
+    news = load_news()
+    (OUT / "assets/js/kb.json").write_text(json.dumps(kb.build_kb(posts, news), ensure_ascii=False))
+
+    (OUT / "index.html").write_text(theme.layout("Yawar Hussain", "", home_page(posts, news), base=""))
+    (OUT / "works/index.html").write_text(theme.layout("Works", "works/", works_page(), base="../"))
+    (OUT / "fieldwork/index.html").write_text(theme.layout("Fieldwork", "fieldwork/", fieldwork_page(), base="../"))
+    (OUT / "publications/index.html").write_text(theme.layout("Publications", "publications/", publications_page(), base="../"))
+    (OUT / "blog/index.html").write_text(theme.layout("Blog", "blog/", blog_index_page(posts), base="../"))
+    (OUT / "news/index.html").write_text(theme.layout("News", "news/", news_index_page(news), base="../"))
+
+    for n in news:
+        page_dir = OUT / "news" / n["slug"]
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(
+            theme.layout(n["title"], "news/", news_item_page(n), base="../../", description=n["summary"] or None)
+        )
+
+    for p in posts:
+        page_dir = OUT / "blog" / p["slug"]
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(
+            theme.layout(p["title"], "blog/", post_page(p), base="../../", description=p["summary"] or None)
+        )
+
+    print(f"built {len(posts)} post(s) -> {OUT}")
+
+
+if __name__ == "__main__":
+    build()

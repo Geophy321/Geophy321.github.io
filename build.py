@@ -10,13 +10,16 @@ content/posts/YYYY-MM-DD-my-post.md, fill it in, run `python build.py` again
 (or just push — the GitHub Actions workflow does this for you, see README).
 No other file needs to change; the post appears on the Blog page automatically.
 """
+import json
 import re
 import shutil
 from pathlib import Path
 import markdown
 
 import theme
+import slides
 import data
+import kb
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "dist"
@@ -99,28 +102,6 @@ def post_card(item, cover_prefix, href, index=0, animate=False, extra_class=""):
 </a>'''
 
 
-def rotator_html(items, href_prefix, tag, limit=3):
-    if not items:
-        return ""
-    slides = "".join(
-        f'''<a class="news-slide{" active" if i == 0 else ""}" href="{href_prefix}{n["slug"]}/index.html">
-  <span class="news-banner-tag">{tag}</span>
-  <span class="news-banner-title">{theme.esc(n["title"])}</span>
-  <span class="news-banner-date">{theme.esc(n["date"])}</span>
-</a>'''
-        for i, n in enumerate(items[:limit])
-    )
-    return f'<div class="news-highlights-rotator">{slides}</div>'
-
-
-def recent_news_banner(news, limit=3):
-    return rotator_html(news, "news/", "News", limit)
-
-
-def recent_blog_banner(posts, limit=3):
-    return rotator_html(posts, "blog/", "Blog", limit)
-
-
 def news_index_page(news):
     if not news:
         body = f'''<div class="empty-state">
@@ -150,53 +131,93 @@ def news_item_page(n):
 '''
 
 
-def blog_teaser_rotator(posts):
-    if not posts:
-        return ""
-    cards = "".join(
-        post_card(p, "", f'blog/{p["slug"]}/index.html',
-                  extra_class="teaser-slide active" if i == 0 else "teaser-slide")
-        for i, p in enumerate(posts)
-    )
-    return f'<div class="blog-teaser-rotator">{cards}</div>'
+def story_cards(items):
+    """Overlay cards for the home 'Blog & news' strip (blog posts first; news
+    items that duplicate a post title are skipped)."""
+    seen, out = set(), []
+    for kind, item in items:
+        if item["title"] in seen:
+            continue
+        seen.add(item["title"])
+        img = f'<img src="{item["cover"]}" alt="" loading="lazy" />' if item["cover"] else ""
+        out.append(f'''<a class="story" href="{kind}/{item["slug"]}/index.html">
+  {img}
+  <h3><small>{theme.esc(item["date"])}</small>{theme.esc(item["title"])}</h3>
+</a>''')
+    return "".join(out)
 
 
 def home_page(posts, news):
-    cards = "".join([
-        theme.link_card("fieldwork/index.html", theme.TILE_ICONS["pin"], "Fieldwork", "DAS/DTS installs, seismic surveys, geohazard site work"),
-        theme.link_card("works/index.html", theme.ICON_PEN, "Editorial Roles", "Handling Editor, Seismica; Associate Editor, IJEEG"),
-        theme.link_card("publications/index.html", theme.ICON_DOC, "Publications", "35+ peer-reviewed papers on Scopus"),
-    ])
+    extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
+    methods = [
+        ("images/fig05-das.svg", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
+        ("images/fig06-ambient-noise.svg", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
+        ("images/fig07-masw.svg", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
+        ("images/fig08-gpr-ert.svg", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
+    ]
+    method_cards = "".join(
+        f'''<a class="mc" href="{href}"><div class="tile"><img src="{img}" alt="" loading="lazy" /></div>
+  <h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
+        for img, title, desc, href in methods)
+    nav_cards = "".join(
+        f'''<a class="nav-card" href="{href}"><h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
+        for href, title, desc in [
+            ("fieldwork/index.html", "Fieldwork", "DAS/DTS installs, seismic surveys, geohazard site work"),
+            ("works/index.html#projects", "Projects &amp; grants", "Dam monitoring, hanging-wall monitoring, funded work"),
+            ("publications/index.html", "Publications", "35+ peer-reviewed papers on Scopus"),
+            ("works/index.html#editorial", "Editorial &amp; teaching", "Handling Editor, Seismica; Associate Editor, IJEEG"),
+        ])
+    seen_t = set()
+    ribbon = ""
+    for kind, item in [("blog", p) for p in posts] + [("news", n) for n in news]:
+        if item["title"] in seen_t:
+            continue
+        seen_t.add(item["title"])
+        cover = f'<img src="{item["cover"]}" alt="" decoding="async" />' if item["cover"] else ""
+        ribbon += (f'<a class="c" href="{kind}/{item["slug"]}/index.html">{cover}<b>{"Blog" if kind == "blog" else "News"}</b>'
+                   f'<div><small>{theme.esc(item["date"])}</small><span>{theme.esc(item["title"])}</span></div></a>')
+    stories = story_cards([("blog", p) for p in posts] + [("news", n) for n in news])
     return f'''
-<div class="hero-row">
-  <div class="news-highlights">
-{recent_news_banner(news)}
-{recent_blog_banner(posts)}
+<section class="hero">
+  <img src="images/fig01-hero.jpg" alt="" width="1910" height="1000" />
+  <div class="hero-txt">
+    <p>Geophysicist working on fibre-optic sensing, passive seismic methods and geohazard monitoring of infrastructure.</p>
+    <a class="btn" href="files/cv.pdf" target="_blank" rel="noopener">Download CV</a>
   </div>
-  <div class="hero-photo"><img src="images/IMG_1002.jpeg" alt="Yawar Hussain" width="130" height="130" /></div>
-</div>
-
-<section>
-  <h3 class="section-title">Work</h3>
-  <p class="para">Yawar Hussain is a geophysicist specialising in near-surface geophysics and infrastructure
-  hazard monitoring, with particular expertise in Distributed Fibre-Optic Sensing and passive seismic methods.
-  With over 15 years of experience, he has held research and postdoctoral positions in Brazil, Belgium, Italy,
-  and the United States. He is currently a Specialist in Infrastructure Hazard Monitoring at HydroResearch,
-  Sweden. His work focuses on investigating geological instability and assessing the safety of natural and
-  engineered environments, including rock slopes, subsurface cavities, volcanic flanks, soil collapse,
-  archaeological structures, and groundwater dynamics.</p>
-  <div class="center-cta"><a class="btn" href="files/cv.pdf" target="_blank" rel="noopener">CV {theme.ICON_CHEVRON}</a></div>
 </section>
 
-<section>
-  <div class="grid-auto">{cards}</div>
+<section class="rb" aria-label="Latest blog and news"><div class="rib">{ribbon}</div></section>
 
-  {blog_teaser_rotator(posts)}
-
-  <h3 class="section-title">Get in touch</h3>
-  <p>Happy to talk fibre-optic monitoring, near-surface geophysics, or postdoc/industry opportunities.</p>
-  <div class="center-cta"><a class="btn" href="mailto:yawar.pgn@gmail.com">{theme.ICON_MAIL} Email me</a></div>
+<section class="intro">
+  <h2>Fibre-optic sensing and <em>geohazard</em> monitoring</h2>
+  <div>
+    <p>Geophysicist specialising in near-surface geophysics and infrastructure hazard monitoring, with over 15 years of experience across Brazil, Belgium, Italy, the US and Sweden. Now at HydroResearch, Stockholm.</p>
+  </div>
 </section>
+
+<section class="figs">
+  <div class="stats">
+    <div class="stat"><div class="n">15+</div><div class="l">Years of experience</div></div>
+    <div class="stat"><div class="n">35+</div><div class="l">Peer-reviewed papers</div></div>
+    <div class="stat"><div class="n">19</div><div class="l">H-index (Scopus)</div></div>
+    <div class="stat"><div class="n">1284</div><div class="l">Citations (Scopus)</div></div>
+  </div>
+</section>
+
+<section class="box">
+  <div class="head"><h2>Research and professional work</h2>
+    <p>Explore the fieldwork, projects and grants, publications, editorial roles and teaching behind the work.</p></div>
+  <a class="big" href="fieldwork/index.html"><img src="images/fig02-research.jpg" alt="" loading="lazy" />{extra_slides}
+    <span class="cap">Fieldwork {theme.ICON_ARROW}</span></a>
+</section>
+
+<section class="box">
+  <div class="head"><h2>Methods</h2>
+    <div><p>Distributed fibre-optic sensing, passive seismic, surface-wave and radar methods, applied from field deployment through to interpretation.</p>
+    <a class="ghost" href="works/index.html#projects">See projects {theme.ICON_ARROW}</a></div></div>
+  <div class="mcards">{method_cards}</div>
+</section>
+
 '''
 
 
@@ -232,11 +253,11 @@ def works_page():
 {theme.grid(employment_cards)}
 
 <hr class="divider" />
-<h4 class="sub-heading">Projects &amp; Grants</h4>
+<h4 class="sub-heading" id="projects">Projects &amp; Grants</h4>
 {theme.grid(project_cards)}
 
 <hr class="divider" />
-<h4 class="sub-heading">Editorial Contributions</h4>
+<h4 class="sub-heading" id="editorial">Editorial Contributions</h4>
 {theme.plain_list(editorial_items)}
 
 <hr class="divider" />
@@ -244,7 +265,7 @@ def works_page():
 {theme.plain_list(education_items)}
 
 <hr class="divider" />
-<h4 class="sub-heading">Teaching</h4>
+<h4 class="sub-heading" id="teaching">Teaching</h4>
 {theme.plain_list(teaching_items)}
 
 <hr class="divider" />
@@ -315,12 +336,14 @@ def build():
     (OUT / "assets/css/main.css").write_text(theme.CSS)
     (OUT / "assets/js/main.js").write_text(theme.SCRIPT)
     shutil.copytree(ROOT / "images", OUT / "images")  # profile photo + any blog-post images
+    slides.process(ROOT, OUT)
     if (ROOT / "files").exists():
         shutil.copytree(ROOT / "files", OUT / "files")  # CV and other downloadable documents
     (OUT / ".nojekyll").write_text("")  # tell GitHub Pages this isn't a Jekyll site
 
     posts = load_posts()
     news = load_news()
+    (OUT / "assets/js/kb.json").write_text(json.dumps(kb.build_kb(posts, news), ensure_ascii=False))
 
     (OUT / "index.html").write_text(theme.layout("Yawar Hussain", "", home_page(posts, news), base=""))
     (OUT / "works/index.html").write_text(theme.layout("Works", "works/", works_page(), base="../"))
