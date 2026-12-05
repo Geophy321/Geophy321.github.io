@@ -246,7 +246,8 @@ body{font-size:17px}
 .ft-left p,.site-footer p{font-size:15px;margin:0 0 14px}
 .ft-brand,.site-footer ul a,.site-footer .ghost.light{font-size:13px;padding:8px 15px}
 .site-footer ul{gap:8px}
-.site-footer .ft-bottom{margin-top:22px;gap:14px}
+.site-footer .ft-bottom{margin-top:22px;gap:14px;flex-direction:column-reverse;align-items:flex-start}
+.site-footer .ft-anim{width:100%!important;margin-top:16px}
 .site-footer p.ft-legal{font-size:13px}
 .ft-icons{gap:8px}
 .ft-icons a:not(.ghost),.ft-icons .ft-chat,.site-footer ul .ft-social a{width:34px;height:34px}
