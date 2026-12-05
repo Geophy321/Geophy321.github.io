@@ -198,6 +198,54 @@ html:not([data-theme]) .ft-anim[data-t="teal"],html[data-theme="coffee"] .ft-ani
 /* Methods simulations fill the whole rectangular tile */
 .mc .tile{overflow:hidden;padding:0}
 .mc .tile img{width:auto;height:94%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+
+/* ---- Phone layout: smaller type, buttons, figures and spacing ---- */
+@media (max-width:700px){
+body{font-size:17px}
+.hero{height:clamp(440px,118vw,560px)}
+.hero::after{background:linear-gradient(0deg,rgba(24,32,50,.82),rgba(24,32,50,0) 72%)}
+.hero h1{font-size:34px;margin-bottom:12px}
+.hero p,.hero-txt p{font-size:16px;line-height:1.45;margin:0 0 18px}
+.btn,.ghost{font-size:15px;padding:12px 20px}
+.brand{padding:10px 14px;font-size:16px}
+.burger{padding:13px 15px}
+.rb{border-radius:28px}
+.rib{height:340px}
+.rib .c{width:58vw;padding:14px}
+.rib .c span{font-size:16px}
+.rib .c small{font-size:12px}
+.rib .c b{font-size:12px;padding:6px 10px}
+.rb-arrow{width:38px;height:38px;margin-top:-19px}
+.rb-arrow svg{width:18px;height:18px}
+.intro{padding:28px 4px 24px}
+.intro h2{font-size:32px}
+.intro p,.head p,.box p{font-size:17px;line-height:1.5}
+.box{padding:30px 16px}
+.head h2,.box h2{font-size:28px}
+.big{margin-bottom:0}
+.big .cap{font-size:20px;left:18px;right:18px;bottom:16px}
+.figs{padding:26px 18px;border-radius:20px}
+.stats{gap:20px 14px}
+.stat{border-left-width:5px;padding-left:12px}
+.stat .n{font-size:38px}
+.stat .l,.figs .stat .l{font-size:14px}
+.mcards{grid-template-columns:repeat(2,1fr);gap:20px 12px}
+.mc h3{font-size:18px;margin:12px 0 6px;gap:5px}
+.mc p{font-size:14px;line-height:1.4}
+.mc .tile{border-radius:10px}
+.site-footer{padding:26px 18px 22px}
+.ft-cols{gap:18px}
+.ft-left p,.site-footer p{font-size:15px;margin:0 0 14px}
+.ft-brand,.site-footer ul a,.site-footer .ghost.light{font-size:15px;padding:10px 18px}
+.site-footer ul{gap:8px}
+.site-footer .ft-bottom{margin-top:22px;gap:14px}
+.site-footer p.ft-legal{font-size:13px}
+.ft-icons{gap:8px}
+.ft-icons a:not(.ghost),.ft-icons .ft-chat,.site-footer ul .ft-social a{width:42px;height:42px}
+.ft-icons svg{width:20px;height:20px}
+.figs{margin-top:8px}.head{gap:8px;margin-bottom:18px}.intro p{margin:0}.box>.big{margin-top:6px}
+#chat-panel{width:calc(100vw - 20px);height:min(470px,calc(100vh - 100px))}
+}
 '''
 
 JS = '''
