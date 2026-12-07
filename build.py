@@ -98,19 +98,6 @@ def load_news():
     return news
 
 
-def png_ratio(rel):
-    """(width, height) of a PNG from its header; a neutral portrait ratio if it cannot be read."""
-    import struct
-    try:
-        with open(ROOT / rel, "rb") as f:
-            head = f.read(24)
-        if head[:8] == b"\x89PNG\r\n\x1a\n":
-            return struct.unpack(">II", head[16:24])
-    except OSError:
-        pass
-    return (3, 4)
-
-
 EXTRA_CSS = """
 /* article cards: brochure picture, top part */
 .rb-ga .c img{aspect-ratio:4/3!important;object-fit:cover!important;object-position:top center!important;background:#fff}
@@ -123,14 +110,6 @@ EXTRA_CSS = """
 #ga-zoom .ga-pdf{margin:10px 0 0;text-align:center}
 .rb-ga .c-main{display:contents;color:inherit;text-decoration:none}
 .rb-ga .c a.c-more{margin-top:auto;align-self:flex-start;color:inherit;text-decoration:none}
-/* ga-big: brochure page shows the whole brochure, not a crop */
-/* ga-card: the card is a small copy of the whole brochure */
-.rb-ga .c{position:relative;padding:0!important;gap:0!important;overflow:hidden;width:auto!important;height:100%!important;background:#fff}
-.rb-ga .c::after{display:none!important}
-.rb-ga .c img{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;object-fit:contain!important;padding:0!important;border-radius:0!important}
-@media (max-width:700px){.rb-ga .rib{height:clamp(280px,84vw,440px)!important}}
-.ga-cover{max-width:900px}
-.ga-cover img{aspect-ratio:auto;object-fit:contain;height:auto;background:#fff}
 """
 
 
@@ -174,7 +153,7 @@ def abstract_page(a):
   <h3 class="page-heading">{theme.esc(a["title"])}</h3>
   <button type="button" class="ga-cover" aria-label="Open the brochure large">
     <img src="../../{theme.esc(a["cover"])}" alt="Brochure of the paper" />
-    <span class="ga-open">Click to enlarge</span>
+    <span class="ga-open">Click to open the brochure</span>
   </button>
   {pdf}
   <p>{button}</p>
@@ -286,9 +265,13 @@ def home_page(posts, news, abstracts=()):
     # graphical abstracts: same moving ribbon as Blog & news; repeated so a few papers still fill the band
     def ga_card(a, k):
         hid = " tabindex=-1 aria-hidden=true" if k else ""
-        w, h = png_ratio(a["cover"])
-        return (f'<a class="c" href="research/{a["slug"]}/index.html" style="aspect-ratio:{w}/{h}" aria-label="{theme.esc(a["title"])}"{hid}>'
-                f'<img src="{a["cover"]}" alt="" decoding="async" /></a>')   # the card is only the brochure, no text
+        main = a["brochure"] or f'research/{a["slug"]}/index.html'   # the card opens the brochure PDF itself
+        more = (f'<a class="c-more" href="{theme.esc(a["link"])}" target="_blank" rel="noopener"{hid}>'
+                f'<i>Click me for further reading {theme.ICON_ARROW}</i></a>') if a["link"] else ""   # publisher site
+        return (f'<div class="c"><a class="c-main" href="{main}" target="_blank" rel="noopener"{hid}>'
+                f'<img src="{a["cover"]}" alt="" decoding="async" />'
+                f'<span>{theme.esc(a["title"])}</span><small>{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</small>'
+                f'<p>{theme.esc(a["summary"])}</p></a>{more}</div>')
     ga_cards = [ga_card(a, k) for k in range(-(-8 // max(1, len(abstracts)))) for a in abstracts]
     ga_ribbon = (f'<section class="rb rb-ga" aria-label="Graphical abstracts of papers"><div class="rib">{"".join(ga_cards)}</div></section>'
                  if abstracts else "")
