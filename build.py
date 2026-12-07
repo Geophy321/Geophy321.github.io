@@ -110,21 +110,23 @@ def load_abstracts():
             meta = md.Meta or {}
             get = lambda k: meta.get(k, [""])[0]
             figures = [x.strip() for x in get("figures").split(",") if x.strip()]
-            for pic in [get("cover")] + figures:  # a missing picture shows as a black card
+            for pic in [get("cover"), get("brochure")] + figures:  # a missing picture shows as a black card
                 if pic and not (ABSTRACT_FIG and (ABSTRACT_FIG.parent / pic).exists()):
                     print(f"WARNING {f.name}: picture not found: {pic} (looked in {ABSTRACT_FIG or ROOT / 'abstract_fig'})")
             items.append({"slug": f.stem, "title": get("title") or f.stem, "date": get("date"),
-                          "summary": get("summary"), "cover": get("cover"), "figures": figures,
+                          "summary": get("summary"), "cover": get("cover"), "brochure": get("brochure"), "figures": figures,
                           "doi": get("doi"), "link": get("link") or (f"https://doi.org/{get('doi')}" if get("doi") else ""),
                           "body_html": body_html,
-                          "reading_time": f"{len(figures)} figure{'s' * (len(figures) != 1)}"})
+                          "reading_time": ("Brochure (PDF)" if get("brochure") else f"{len(figures)} figure{'s' * (len(figures) != 1)}")})
     items.sort(key=lambda a: a["date"], reverse=True)
     return items
 
 
 def abstract_page(a):
     """One paper: cover of its figures (click: figures large, click one: zoom), title, date, text, reading button."""
-    figs = "".join(f'<img src="../../{theme.esc(f)}" alt="Figure from the paper" loading="lazy" />' for f in a["figures"])
+    brochure_html = (f'<p class="ga-hint"><a class="btn" href="../../{theme.esc(a["brochure"])}" target="_blank" rel="noopener">Read the brochure (PDF)</a></p>'
+                     if a.get("brochure") else '<p class="ga-hint">Click the figures to see them large, then click one to zoom in.</p>')
+    figs = "".join(f'<img src="../../{theme.esc(f)}" alt="Figure from the paper" loading="lazy" />' for f in a["figures"]) or f'<img src="../../{theme.esc(a["cover"])}" alt="Brochure" />'
     button = (f'<a class="btn" href="{theme.esc(a["link"])}" target="_blank" rel="noopener">'
               f'Click me for further reading {theme.ICON_ARROW}</a>') if a["link"] else ""
     return f'''
@@ -132,7 +134,7 @@ def abstract_page(a):
   <button type="button" class="ga-cover" aria-label="Show the figures large">
     <img src="../../{theme.esc(a["cover"])}" alt="Graphical abstract: figures from the paper" />
   </button>
-  <p class="ga-hint">Click the figures to see them large, then click one to zoom in.</p>
+  {brochure_html}
   <h3 class="page-heading">{theme.esc(a["title"])}</h3>
   <p class="post-date">{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</p>
   <div class="post-body"><p>{theme.esc(a["summary"])}</p>{a["body_html"]}</div>
