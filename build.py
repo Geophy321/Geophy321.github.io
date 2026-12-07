@@ -110,6 +110,10 @@ EXTRA_CSS = """
 #ga-zoom .ga-pdf{margin:10px 0 0;text-align:center}
 .rb-ga .c-main{display:contents;color:inherit;text-decoration:none}
 .rb-ga .c a.c-more{margin-top:auto;align-self:flex-start;color:inherit;text-decoration:none}
+/* card-simple: the picture fills the card */
+.rb-ga .c{padding:0!important;gap:0!important;overflow:hidden}
+.rb-ga .c img{flex:1 1 auto;min-height:0;width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;padding:0!important;background:#fff}
+@media (max-width:700px){.rb-ga .c{width:78vw!important}}
 """
 
 
@@ -265,13 +269,8 @@ def home_page(posts, news, abstracts=()):
     # graphical abstracts: same moving ribbon as Blog & news; repeated so a few papers still fill the band
     def ga_card(a, k):
         hid = " tabindex=-1 aria-hidden=true" if k else ""
-        main = a["brochure"] or f'research/{a["slug"]}/index.html'   # the card opens the brochure PDF itself
-        more = (f'<a class="c-more" href="{theme.esc(a["link"])}" target="_blank" rel="noopener"{hid}>'
-                f'<i>Click me for further reading {theme.ICON_ARROW}</i></a>') if a["link"] else ""   # publisher site
-        return (f'<div class="c"><a class="c-main" href="{main}" target="_blank" rel="noopener"{hid}>'
-                f'<img src="{a["cover"]}" alt="" decoding="async" />'
-                f'<span>{theme.esc(a["title"])}</span><small>{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</small>'
-                f'<p>{theme.esc(a["summary"])}</p></a>{more}</div>')
+        return (f'<a class="c" href="{a.get("brochure") or "research/" + a["slug"] + "/index.html"}" target="_blank" rel="noopener" aria-label="{theme.esc(a["title"])}"{hid}>'   # card-simple card-direct
+                f'<img src="{a["cover"]}" alt="" decoding="async" /></a>')   # only the brochure, no text
     ga_cards = [ga_card(a, k) for k in range(-(-8 // max(1, len(abstracts)))) for a in abstracts]
     ga_ribbon = (f'<section class="rb rb-ga" aria-label="Graphical abstracts of papers"><div class="rib">{"".join(ga_cards)}</div></section>'
                  if abstracts else "")
