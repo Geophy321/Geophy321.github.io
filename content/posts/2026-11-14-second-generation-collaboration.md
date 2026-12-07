@@ -1,7 +1,7 @@
 Title: HydroResearch and Silixa: The Next Generation of Collaboration
 Date: 2026-10-11
 Summary: A partnership that began when fibre-optic sensing in embankment dams was still experimental has now been handed to the engineers who will carry it forward.
-Cover: images/collab-team-cover.jpeg
+Cover: images/articles/collab-team-cover.jpeg
 
 <div markdown="1" style="text-align: justify;">
 

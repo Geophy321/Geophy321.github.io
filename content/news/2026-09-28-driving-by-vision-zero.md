@@ -1,7 +1,7 @@
 Title: Driving by Vision Zero: A Licence Earned the Swedish Way
 Date: 2026-09-28
 Summary: Looking forward to drive during the next DSS & DTS installation.
-Cover: images/driving.jpeg
+Cover: images/articles/driving.jpeg
 
 I have passed the Swedish driving test.
 

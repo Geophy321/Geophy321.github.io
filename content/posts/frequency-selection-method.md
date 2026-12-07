@@ -1,7 +1,7 @@
 Title: The Static Shift Method: Why Frequency Selection Works, and What Is Still Unexplained
 Date: 2026-10-17
 Summary: For forty years, Chinese field geophysicists have used a cheap, one-component instrument to find water, caves and seepage paths, reading a signal the rest of the electromagnetic world was trained to throw away.
-Cover: images/sketch-survey-setup-preview.png
+Cover: images/articles/sketch-survey-setup-preview.png
 
 <div markdown="1" style="text-align: justify;">
 

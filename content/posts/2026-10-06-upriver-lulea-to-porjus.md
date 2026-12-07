@@ -1,7 +1,7 @@
 Title: From Luleå to Porjus
 Date: 2026-10-03
 Summary: A drive inland along the Lule River, from the coast at Luleå across the Arctic Circle to Porjus.
-Cover: images/lule-cover-wide.jpeg
+Cover: images/articles/lule-cover-wide.jpeg
 
 <div markdown="1" style="text-align: justify;">
 
