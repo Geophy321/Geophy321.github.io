@@ -1,6 +1,6 @@
 """Extra photos for the "Research and professional work" slideshow.
 
-Drop photos into images/ named fig022.jpg, fig023.jpg, fig024.jpg ... (any
+Drop photos into images/hero/ named fig022.jpg, fig023.jpg, fig024.jpg ... (any
 text after the number is fine, e.g. fig022-dam-survey.jpg; jpg/jpeg/png/webp).
 Any figure numbered 22 or higher is picked up automatically, in number order.
 At build time each photo is cropped to the same size as the first photo and
@@ -10,14 +10,14 @@ them to the same frame). Results go to dist/images/slides/, originals untouched.
 import re
 from pathlib import Path
 
-SIZE = (1910, 915)  # same frame as images/fig02-research.jpg
+SIZE = (1910, 915)  # same frame as images/hero/fig02-research.jpg
 EXT = {".jpg", ".jpeg", ".png", ".webp"}
 PAT = re.compile(r"^fig(?:ure)?[-_ ]?0*(\d+)", re.I)
 
 
 def find(root):
     found = []
-    for f in (Path(root) / "images").iterdir():
+    for f in (Path(root) / "images" / "hero").iterdir():
         m = PAT.match(f.stem)
         if m and f.suffix.lower() in EXT and int(m.group(1)) >= 22:
             found.append((int(m.group(1)), f))

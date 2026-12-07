@@ -66,10 +66,10 @@ SOCIAL = {
 def footer_html(base):
     return f'''
 <footer class="site-footer">
-  <img class="ft-anim" data-t="teal" src="{base}images/hydroresearch-logo-animated-teal.svg" alt="HydroResearch" width="1055" height="450" />
-  <img class="ft-anim" data-t="coffee" src="{base}images/hydroresearch-logo-animated-coffee.svg" alt="HydroResearch" width="1055" height="450" />
-  <img class="ft-anim" data-t="camera" src="{base}images/hydroresearch-logo-animated-camera.svg" alt="HydroResearch" width="1055" height="450" />
-  <img class="ft-anim" data-t="cabin" src="{base}images/hydroresearch-logo-animated-cabin.svg" alt="HydroResearch" width="1055" height="450" />
+  <img class="ft-anim" data-t="teal" src="{base}images/logos/hydroresearch-logo-animated-teal.svg" alt="HydroResearch" width="1055" height="450" />
+  <img class="ft-anim" data-t="coffee" src="{base}images/logos/hydroresearch-logo-animated-coffee.svg" alt="HydroResearch" width="1055" height="450" />
+  <img class="ft-anim" data-t="camera" src="{base}images/logos/hydroresearch-logo-animated-camera.svg" alt="HydroResearch" width="1055" height="450" />
+  <img class="ft-anim" data-t="cabin" src="{base}images/logos/hydroresearch-logo-animated-cabin.svg" alt="HydroResearch" width="1055" height="450" />
   <div class="ft-bottom">
     <p class="ft-legal">&copy; 2026 Yawar Hussain. All Rights Reserved.</p>
     <div class="ft-icons">
@@ -106,7 +106,7 @@ def layout(title, active, body, base="", description=None):
 <meta property="og:site_name" content="Yawar Hussain" />
 <meta property="og:title" content="{esc(page_title)}" />
 <meta property="og:description" content="{esc(description)}" />
-<meta property="og:image" content="{SITE_URL}/images/og-cover.png" />
+<meta property="og:image" content="{SITE_URL}/images/social/og-cover.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="627" />
 <meta name="twitter:card" content="summary_large_image" />
