@@ -98,6 +98,21 @@ def load_news():
     return news
 
 
+EXTRA_CSS = """
+/* article cards: brochure picture, top part */
+.rb-ga .c img{aspect-ratio:4/3!important;object-fit:cover!important;object-position:top center!important;background:#fff}
+/* paper page: brochure thumbnail, click opens it large */
+.ga-cover{position:relative;display:block;width:100%;max-width:760px;margin:18px 0 6px;padding:0;border:0;background:none;cursor:zoom-in}
+.ga-cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top center;border-radius:12px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.ga-open{position:absolute;left:12px;bottom:12px;padding:7px 14px;border-radius:999px;background:#ff6a1f;color:#fff;font:600 14px system-ui}
+#ga-zoom .ga-row{display:block;max-height:80vh;overflow:auto;text-align:center}
+#ga-zoom .ga-row img{display:inline-block;width:auto;max-width:min(100%,900px);height:auto;max-height:none}
+#ga-zoom .ga-pdf{margin:10px 0 0;text-align:center}
+.rb-ga .c-main{display:contents;color:inherit;text-decoration:none}
+.rb-ga .c a.c-more{margin-top:auto;align-self:flex-start;color:inherit;text-decoration:none}
+"""
+
+
 def load_abstracts():
     """Graphical abstracts: one .md per paper (Title, Date, Summary, Cover, Figures, DOI, Link)."""
     items = []
@@ -123,27 +138,29 @@ def load_abstracts():
 
 
 def abstract_page(a):
-    """One paper: cover of its figures (click: figures large, click one: zoom), title, date, text, reading button."""
-    brochure_html = (f'<p class="ga-hint"><a class="btn" href="../../{theme.esc(a["brochure"])}" target="_blank" rel="noopener">Read the brochure (PDF)</a></p>'
-                     if a.get("brochure") else '<p class="ga-hint">Click the figures to see them large, then click one to zoom in.</p>')
-    figs = "".join(f'<img src="../../{theme.esc(f)}" alt="Figure from the paper" loading="lazy" />' for f in a["figures"]) or f'<img src="../../{theme.esc(a["cover"])}" alt="Brochure" />'
+    """One paper: short version first (title, date, text), brochure picture; click opens the brochure large."""
+    pdf = (f'<p class="ga-hint"><a class="btn" href="../../{theme.esc(a["brochure"])}" target="_blank" rel="noopener">Open the brochure (PDF)</a></p>'
+           if a.get("brochure") else '<p class="ga-hint">Click the picture to see the figures large, then click one to zoom in.</p>')
+    figs = (f'<img src="../../{theme.esc(a["cover"])}" alt="Brochure" />' if a.get("brochure") else
+            "".join(f'<img src="../../{theme.esc(f)}" alt="Figure from the paper" loading="lazy" />' for f in a["figures"])
+            or f'<img src="../../{theme.esc(a["cover"])}" alt="Brochure" />')
+    open_pdf = (f'<a class="btn" href="../../{theme.esc(a["brochure"])}" target="_blank" rel="noopener">Open the brochure (PDF)</a>'
+                if a.get("brochure") else "")
     button = (f'<a class="btn" href="{theme.esc(a["link"])}" target="_blank" rel="noopener">'
               f'Click me for further reading {theme.ICON_ARROW}</a>') if a["link"] else ""
     return f'''
 <article class="ga">
-  <button type="button" class="ga-cover" aria-label="Show the figures large">
-    <img src="../../{theme.esc(a["cover"])}" alt="Graphical abstract: figures from the paper" />
-  </button>
-  {brochure_html}
   <h3 class="page-heading">{theme.esc(a["title"])}</h3>
-  <p class="post-date">{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</p>
-  <div class="post-body"><p>{theme.esc(a["summary"])}</p>{a["body_html"]}</div>
+  <button type="button" class="ga-cover" aria-label="Open the brochure large">
+    <img src="../../{theme.esc(a["cover"])}" alt="Brochure of the paper" />
+    <span class="ga-open">Click to open the brochure</span>
+  </button>
+  {pdf}
   <p>{button}</p>
   <p><a href="../../index.html">&larr; Back to home</a></p>
-  <dialog id="ga-zoom" aria-label="Figures, large"><div class="ga-row">{figs}</div></dialog>
+  <dialog id="ga-zoom" aria-label="Brochure, large"><div class="ga-row">{figs}</div><p class="ga-pdf">{open_pdf}</p></dialog>
 </article>
 '''
-
 
 def post_card(item, cover_prefix, href, index=0, animate=False, extra_class=""):
     if item["cover"]:
@@ -246,11 +263,16 @@ def home_page(posts, news, abstracts=()):
                    f'<div><small>{theme.esc(item["date"])}</small><span>{theme.esc(item["title"])}</span></div></a>')
     stories = story_cards([("blog", p) for p in posts] + [("news", n) for n in news])
     # graphical abstracts: same moving ribbon as Blog & news; repeated so a few papers still fill the band
-    ga_cards = [(f'<a class="c" href="research/{a["slug"]}/index.html"{" tabindex=-1 aria-hidden=true" if k else ""}>'
-                 f'<img src="{a["cover"]}" alt="" decoding="async" />'  # a miniature of the paper page: cover, title, date, text, button
-                 f'<span>{theme.esc(a["title"])}</span><small>{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</small>'
-                 f'<p>{theme.esc(a["summary"])}</p><i>Click me for further reading {theme.ICON_ARROW}</i></a>')
-                for k in range(-(-8 // max(1, len(abstracts)))) for a in abstracts]
+    def ga_card(a, k):
+        hid = " tabindex=-1 aria-hidden=true" if k else ""
+        main = a["brochure"] or f'research/{a["slug"]}/index.html'   # the card opens the brochure PDF itself
+        more = (f'<a class="c-more" href="{theme.esc(a["link"])}" target="_blank" rel="noopener"{hid}>'
+                f'<i>Click me for further reading {theme.ICON_ARROW}</i></a>') if a["link"] else ""   # publisher site
+        return (f'<div class="c"><a class="c-main" href="{main}" target="_blank" rel="noopener"{hid}>'
+                f'<img src="{a["cover"]}" alt="" decoding="async" />'
+                f'<span>{theme.esc(a["title"])}</span><small>{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</small>'
+                f'<p>{theme.esc(a["summary"])}</p></a>{more}</div>')
+    ga_cards = [ga_card(a, k) for k in range(-(-8 // max(1, len(abstracts)))) for a in abstracts]
     ga_ribbon = (f'<section class="rb rb-ga" aria-label="Graphical abstracts of papers"><div class="rib">{"".join(ga_cards)}</div></section>'
                  if abstracts else "")
     return f'''
@@ -411,7 +433,7 @@ def build():
     (OUT / "news").mkdir(parents=True)
     (OUT / "research").mkdir(parents=True)
 
-    (OUT / "assets/css/main.css").write_text(theme.CSS)
+    (OUT / "assets/css/main.css").write_text(theme.CSS + EXTRA_CSS)
     (OUT / "assets/js/main.js").write_text(theme.SCRIPT)
     shutil.copytree(ROOT / "images", OUT / "images")  # profile photo + any blog-post images
     if ABSTRACT_FIG:
