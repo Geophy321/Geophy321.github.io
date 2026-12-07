@@ -25,6 +25,22 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "dist"
 POSTS_DIR = ROOT / "content/posts"
 NEWS_DIR = ROOT / "content/news"
+ABSTRACTS_DIR = ROOT / "content/abstracts"   # graphical abstracts of papers, written by graphical_abstract.py
+
+
+def find_abstract_fig():
+    """The abstract_fig folder: normally ROOT/abstract_fig, but also found if it was copied one level too deep."""
+    if (ROOT / "abstract_fig").is_dir():
+        return ROOT / "abstract_fig"
+    for p in sorted(ROOT.rglob("abstract_fig")):
+        if p.is_dir() and OUT not in p.parents:
+            print(f"NOTE using pictures from {p} (best place: {ROOT / 'abstract_fig'})")
+            return p
+    print(f"WARNING no abstract_fig folder in {ROOT}: copy graphical_abstracts/for_website/abstract_fig here")
+    return None
+
+
+ABSTRACT_FIG = find_abstract_fig()
 
 
 def reading_time(body_html):
@@ -75,6 +91,51 @@ def load_news():
             news[-1]["reading_time"] = reading_time(body_html)
     news.sort(key=lambda n: n["date"], reverse=True)
     return news
+
+
+def load_abstracts():
+    """Graphical abstracts: one .md per paper (Title, Date, Summary, Cover, Figures, DOI, Link)."""
+    items = []
+    if ABSTRACTS_DIR.exists():
+        for f in sorted(ABSTRACTS_DIR.glob("*.md")):
+            if f.name.startswith("_"):
+                continue
+            md = markdown.Markdown(extensions=["meta", "extra"])
+            body_html = md.convert(f.read_text(encoding="utf-8"))
+            meta = md.Meta or {}
+            get = lambda k: meta.get(k, [""])[0]
+            figures = [x.strip() for x in get("figures").split(",") if x.strip()]
+            for pic in [get("cover")] + figures:  # a missing picture shows as a black card
+                if pic and not (ABSTRACT_FIG and (ABSTRACT_FIG.parent / pic).exists()):
+                    print(f"WARNING {f.name}: picture not found: {pic} (looked in {ABSTRACT_FIG or ROOT / 'abstract_fig'})")
+            items.append({"slug": f.stem, "title": get("title") or f.stem, "date": get("date"),
+                          "summary": get("summary"), "cover": get("cover"), "figures": figures,
+                          "doi": get("doi"), "link": get("link") or (f"https://doi.org/{get('doi')}" if get("doi") else ""),
+                          "body_html": body_html,
+                          "reading_time": f"{len(figures)} figure{'s' * (len(figures) != 1)}"})
+    items.sort(key=lambda a: a["date"], reverse=True)
+    return items
+
+
+def abstract_page(a):
+    """One paper: cover of its figures (click: figures large, click one: zoom), title, date, text, reading button."""
+    figs = "".join(f'<img src="../../{theme.esc(f)}" alt="Figure from the paper" loading="lazy" />' for f in a["figures"])
+    button = (f'<a class="btn" href="{theme.esc(a["link"])}" target="_blank" rel="noopener">'
+              f'Click me for further reading {theme.ICON_ARROW}</a>') if a["link"] else ""
+    return f'''
+<article class="ga">
+  <button type="button" class="ga-cover" aria-label="Show the figures large">
+    <img src="../../{theme.esc(a["cover"])}" alt="Graphical abstract: figures from the paper" />
+  </button>
+  <p class="ga-hint">Click the figures to see them large, then click one to zoom in.</p>
+  <h3 class="page-heading">{theme.esc(a["title"])}</h3>
+  <p class="post-date">{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</p>
+  <div class="post-body"><p>{theme.esc(a["summary"])}</p>{a["body_html"]}</div>
+  <p>{button}</p>
+  <p><a href="../../index.html">&larr; Back to home</a></p>
+  <dialog id="ga-zoom" aria-label="Figures, large"><div class="ga-row">{figs}</div></dialog>
+</article>
+'''
 
 
 def post_card(item, cover_prefix, href, index=0, animate=False, extra_class=""):
@@ -147,7 +208,7 @@ def story_cards(items):
     return "".join(out)
 
 
-def home_page(posts, news):
+def home_page(posts, news, abstracts=()):
     extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
     methods = [
         ("images/fig05-das.svg", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
@@ -177,6 +238,14 @@ def home_page(posts, news):
         ribbon += (f'<a class="c" href="{kind}/{item["slug"]}/index.html">{cover}<b>{"Blog" if kind == "blog" else "News"}</b>'
                    f'<div><small>{theme.esc(item["date"])}</small><span>{theme.esc(item["title"])}</span></div></a>')
     stories = story_cards([("blog", p) for p in posts] + [("news", n) for n in news])
+    # graphical abstracts: same moving ribbon as Blog & news; repeated so a few papers still fill the band
+    ga_cards = [(f'<a class="c" href="research/{a["slug"]}/index.html"{" tabindex=-1 aria-hidden=true" if k else ""}>'
+                 f'<img src="{a["cover"]}" alt="" decoding="async" />'  # a miniature of the paper page: cover, title, date, text, button
+                 f'<span>{theme.esc(a["title"])}</span><small>{theme.esc(a["date"])} &middot; {theme.esc(a["reading_time"])}</small>'
+                 f'<p>{theme.esc(a["summary"])}</p><i>Click me for further reading {theme.ICON_ARROW}</i></a>')
+                for k in range(-(-8 // max(1, len(abstracts)))) for a in abstracts]
+    ga_ribbon = (f'<section class="rb rb-ga" aria-label="Graphical abstracts of papers"><div class="rib">{"".join(ga_cards)}</div></section>'
+                 if abstracts else "")
     return f'''
 <section class="hero">
   <img src="images/fig01-hero.jpg" alt="" width="1910" height="1000" />
@@ -209,6 +278,7 @@ def home_page(posts, news):
     <p>Explore the fieldwork, projects and grants, publications, editorial roles and teaching behind the work.</p></div>
   <a class="big" href="fieldwork/index.html"><img src="images/fig02-research.jpg" alt="" loading="lazy" />{extra_slides}
     <span class="cap">Fieldwork {theme.ICON_ARROW}</span></a>
+  {ga_ribbon}
 </section>
 
 <section class="box">
@@ -332,10 +402,13 @@ def build():
     (OUT / "publications").mkdir(parents=True)
     (OUT / "blog").mkdir(parents=True)
     (OUT / "news").mkdir(parents=True)
+    (OUT / "research").mkdir(parents=True)
 
     (OUT / "assets/css/main.css").write_text(theme.CSS)
     (OUT / "assets/js/main.js").write_text(theme.SCRIPT)
     shutil.copytree(ROOT / "images", OUT / "images")  # profile photo + any blog-post images
+    if ABSTRACT_FIG:
+        shutil.copytree(ABSTRACT_FIG, OUT / "abstract_fig")  # graphical abstract covers + figures
     slides.process(ROOT, OUT)
     if (ROOT / "files").exists():
         shutil.copytree(ROOT / "files", OUT / "files")  # CV and other downloadable documents
@@ -345,7 +418,14 @@ def build():
     news = load_news()
     (OUT / "assets/js/kb.json").write_text(json.dumps(kb.build_kb(posts, news), ensure_ascii=False))
 
-    (OUT / "index.html").write_text(theme.layout("Yawar Hussain", "", home_page(posts, news), base=""))
+    abstracts = load_abstracts()
+    (OUT / "index.html").write_text(theme.layout("Yawar Hussain", "", home_page(posts, news, abstracts), base=""))
+    for a in abstracts:
+        page_dir = OUT / "research" / a["slug"]
+        page_dir.mkdir(parents=True, exist_ok=True)
+        (page_dir / "index.html").write_text(
+            theme.layout(a["title"], "", abstract_page(a), base="../../", description=a["summary"] or None)
+        )
     (OUT / "works/index.html").write_text(theme.layout("Works", "works/", works_page(), base="../"))
     (OUT / "fieldwork/index.html").write_text(theme.layout("Fieldwork", "fieldwork/", fieldwork_page(), base="../"))
     (OUT / "publications/index.html").write_text(theme.layout("Publications", "publications/", publications_page(), base="../"))
@@ -367,6 +447,10 @@ def build():
         )
 
     print(f"built {len(posts)} post(s) -> {OUT}")
+    print(f"graphical abstracts: {len(abstracts)} found in {ABSTRACTS_DIR}")
+    for a in abstracts:  # one line per paper, so a missing cover is easy to spot
+        state = "OK" if a["cover"] and (OUT / a["cover"]).exists() else "MISSING (copy abstract_fig into this folder)"
+        print(f"  {a['slug']}: cover {a['cover'] or '(none)'} -> {state}")
 
 
 if __name__ == "__main__":

@@ -181,6 +181,28 @@ html:not([data-theme]) .ft-anim[data-t="teal"],html[data-theme="coffee"] .ft-ani
 .rb-arrow:hover{transform:scale(1.08)}.rb-arrow:active{transform:translateY(2px)}
 .rb-arrow svg{width:28px;height:28px}
 .rb-arrow.prev{left:clamp(12px,2vw,32px)}.rb-arrow.next{right:clamp(12px,2vw,32px)}
+/* Graphical abstracts ribbon: each card is a miniature of the opened paper page (cover strip, title, date, text, button) */
+.rb-ga .c{justify-content:flex-start;gap:10px;background:var(--bg);color:var(--fg);padding:clamp(12px,1.2vw,18px)}
+.rb-ga .c::after{display:none}
+.rb-ga .c img{position:static;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain;background:#fff;border-radius:10px;padding:3px;flex:none}
+.rb-ga .c span{margin:4px 0 0;font:700 clamp(17px,1.5vw,23px)/1.12 var(--head);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rb-ga .c small{font:12px system-ui;opacity:.75}
+.rb-ga .c p{margin:0;font:13px/1.45 system-ui;text-align:justify;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rb-ga .c i{font:500 12px/1 system-ui;white-space:nowrap;font-style:normal;align-self:flex-start;margin-top:auto;padding:9px 16px;border-radius:99px;color:#fff;display:inline-flex;gap:6px;align-items:center;
+  background:linear-gradient(180deg,var(--acc3),var(--accent) 55%,var(--acc2));box-shadow:0 2px 0 var(--acc4)}
+.rb-ga .c i svg{width:12px;height:12px}
+/* Both card bands only as wide as the photo above them */
+.rb{margin-left:0;margin-right:0;width:auto}
+/* No big empty strip between the papers band and the next section */
+.box:has(.rb-ga){padding-bottom:clamp(16px,2vw,28px)}.box .rb-ga{margin-bottom:0}
+/* Opened paper page: as wide as the site, with larger text */
+article.ga{max-width:1400px}
+.ga .page-heading{font-size:clamp(30px,4.2vw,64px)}
+.ga .post-date{font-size:clamp(15px,1.2vw,18px)}
+.ga .post-body{font-size:clamp(18px,1.55vw,24px);line-height:1.7}
+.ga-hint{font-size:clamp(14px,1.1vw,17px)}
+.ga .btn{font-size:clamp(16px,1.3vw,20px);text-decoration:none}
+@media (max-width:700px){.rb.rb-ga .c{gap:3px;padding:5px}.rb.rb-ga .c img{border-radius:4px;padding:1px}.rb.rb-ga .c span{font-size:7.5px;margin:0}.rb.rb-ga .c small,.rb.rb-ga .c p{display:none}.rb.rb-ga .c i{font-size:5.5px;line-height:1.15;white-space:normal;padding:3px 6px;gap:3px}.rb.rb-ga .c i svg{width:6px;height:6px}}
 @media (max-width:700px){.rb-arrow{width:48px;height:48px;margin-top:-24px}.rb-arrow svg{width:22px;height:22px}}
 
 /* Fieldwork photo slideshow: photos overlay each other and slide */
@@ -365,7 +387,7 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 
 /* Curved ribbon of blog/news cards */
-(function(){var rib=document.querySelector('.rib');if(!rib)return;var cards=[].slice.call(rib.children),t=0,push=0,paused=false,
+[].forEach.call(document.querySelectorAll('.rib'),function(rib){if(!rib.children.length)return;var cards=[].slice.call(rib.children),t=0,push=0,paused=false,
 reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
 cards.forEach(function(c){c.addEventListener('mouseenter',function(){c._h=1});c.addEventListener('mouseleave',function(){c._h=0})});
 rib.addEventListener('mouseenter',function(){paused=true});rib.addEventListener('mouseleave',function(){paused=false});
@@ -378,7 +400,7 @@ function frame(){var W=rib.clientWidth,H=rib.clientHeight,cw=cards[0].offsetWidt
   c._s=(c._s||1)+((c._h?1.14:1)-(c._s||1))*0.15;var r=c._h?u*12*(1-c._s+1.14-1>0?0.4:1):u*12;
   c.style.zIndex=c._h?5:'';c.style.transform='translate('+x+'px,'+(H*0.08+u*u*H*0.34-(c._s-1)*60)+'px) rotate('+r+'deg) scale('+c._s+')'});
  if(!paused&&!reduce)t-=0.8;var st=push*0.12;t+=st;push-=st;requestAnimationFrame(frame)}
-frame()})();
+frame()});
 
 /* Theme switcher: cycles four colour schemes, remembered per browser */
 (function(){var T=[['teal','Teal','#0e3a43','#f3ede2','#ff6a1f'],['coffee','Coffee','#432c23','#f2f0ec','#2f9bff'],['camera','Camera','#262a33','#c6c8d0','#ff5330'],['cabin','Cabin','#1f3a34','#f3f4f3','#c93a5e']],
