@@ -113,7 +113,6 @@ EXTRA_CSS = """
 /* card-simple: the picture fills the card */
 .rb-ga .c{padding:0!important;gap:0!important;overflow:hidden}
 .rb-ga .c img{flex:1 1 auto;min-height:0;width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;padding:0!important;background:#fff}
-@media (max-width:700px){.rb-ga .c{width:78vw!important}}
 """
 
 
