@@ -185,7 +185,7 @@ def home_page(posts, news):
 {recent_news_banner(news)}
 {recent_blog_banner(posts)}
   </div>
-  <div class="hero-photo"><img src="images/IMG_1002.jpeg" alt="Yawar Hussain" width="130" height="130" /></div>
+  <div class="hero-photo"><img src="images/people/IMG_1002.jpeg" alt="Yawar Hussain" width="130" height="130" /></div>
 </div>
 
 <section>

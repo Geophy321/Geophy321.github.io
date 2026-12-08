@@ -150,10 +150,10 @@ def story_cards(items):
 def home_page(posts, news):
     extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
     methods = [
-        ("images/fig05-das.svg", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
-        ("images/fig06-ambient-noise.svg", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
-        ("images/fig07-masw.svg", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
-        ("images/fig08-gpr-ert.svg", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
+        ("images/diagrams/fig05-das.svg", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
+        ("images/diagrams/fig06-ambient-noise.svg", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
+        ("images/diagrams/fig07-masw.svg", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
+        ("images/diagrams/fig08-gpr-ert.svg", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
     ]
     method_cards = "".join(
         f'''<a class="mc" href="{href}"><div class="tile"><img src="{img}" alt="" loading="lazy" /></div>
@@ -179,7 +179,7 @@ def home_page(posts, news):
     stories = story_cards([("blog", p) for p in posts] + [("news", n) for n in news])
     return f'''
 <section class="hero">
-  <img src="images/fig01-hero.jpg" alt="" width="1910" height="1000" />
+  <img src="images/hero/fig01-hero.jpg" alt="" width="1910" height="1000" />
   <div class="hero-txt">
     <p>Geophysicist working on fibre-optic sensing, passive seismic methods and geohazard monitoring of infrastructure.</p>
     <a class="btn" href="files/cv.pdf" target="_blank" rel="noopener">Download CV</a>
@@ -198,7 +198,7 @@ def home_page(posts, news):
 <section class="box">
   <div class="head"><h2>Research and professional work</h2>
     <p>Explore the fieldwork, projects and grants, publications, editorial roles and teaching behind the work.</p></div>
-  <a class="big" href="fieldwork/index.html"><img src="images/fig02-research.jpg" alt="" loading="lazy" />{extra_slides}
+  <a class="big" href="fieldwork/index.html"><img src="images/hero/fig02-research.jpg" alt="" loading="lazy" />{extra_slides}
     <span class="cap">Fieldwork {theme.ICON_ARROW}</span></a>
 </section>
 
