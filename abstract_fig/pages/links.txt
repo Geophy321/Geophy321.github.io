@@ -1,0 +1,12 @@
+geohazard-1 = https://doi.org/10.1007/s11069-025-07403-z
+geohazard-2 = https://doi.org/10.3390/rs14184564
+geohazard-3 = https://doi.org/10.3390/su11236672
+hydrology-1 = https://doi.org/10.3390/rs9040369
+hydrology-2 = https://doi.org/10.3390/rs10091373
+hydrology-3 = https://doi.org/10.1007/s00704-016-
+hydrology-4 = https://doi.org/10.3390/su13126910
+karst-1 = https://doi.org/10.21203/rs.3.rs-1854503/v1
+karst-2 = https://doi.org/10.3390/app12052509
+karst-3 = https://doi.org/10.21203/rs.3.rs-2184895/v1
+karst-4 = https://doi.org/10.3390/w12102835
+karst-5 = https://doi.org/10.3390/w12082289

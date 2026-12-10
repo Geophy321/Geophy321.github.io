@@ -99,6 +99,20 @@ def load_news():
 
 
 EXTRA_CSS = """
+/* category buttons above the paper cards */
+.ga-wrap{position:relative;box-sizing:border-box;margin:clamp(16px,2vw,28px) 0 0;background:var(--band);border-radius:40px;overflow:hidden}
+.ga-filters{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:clamp(16px,2vw,26px) clamp(16px,2.5vw,36px) 0}
+.ga-strips{position:relative}
+.ga-strips .rb{width:auto!important;margin:0!important;background:none!important;border-radius:0!important}
+.ga-f{text-align:center;justify-content:center;cursor:pointer;font-size:clamp(13px,1.1vw,16px);padding:11px 22px;transition:background-color .25s,color .25s,box-shadow .25s}
+.ga-f[aria-pressed=true]{background:#c4cac9!important;background-image:none!important;color:#2d3a3d!important;border-color:#c4cac9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.2)!important;transform:none!important}
+.rb-ga[hidden]{display:none!important}
+.pg-bar{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 20px}
+.pg-img{display:block;width:100%;max-width:860px;margin:0 auto;border-radius:12px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+@media (max-width:700px){.ga-filters{justify-content:center;padding:16px 12px 0}.ga-f{padding:9px 15px;font-size:13px}}
+/* footer: no empty space above the HydroResearch logo */
+.site-footer{padding-top:clamp(14px,2vw,28px)!important}
+.site-footer .ft-anim{margin-top:0!important}
 /* article cards: brochure picture, top part */
 .rb-ga .c img{aspect-ratio:4/3!important;object-fit:cover!important;object-position:top center!important;background:#fff}
 /* paper page: brochure thumbnail, click opens it large */
@@ -235,6 +249,60 @@ def story_cards(items):
     return "".join(out)
 
 
+GA_FILTERS = [("hydrology", "Hydrology"), ("geohazard", "Geohazard"), ("karst", "Karst")]
+
+
+def ga_pages(key):
+    """First-page cards of one category (abstract_fig/pages/<key>-<n>.png). Each opens its own page with the first page
+    large, a Go back button and, if the paper has a link in abstract_fig/pages/links.txt, a Read more button."""
+    num = lambda p: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", p.stem)]
+    folder, links = ROOT / "abstract_fig" / "pages", {}
+    if (folder / "links.txt").exists():
+        for line in (folder / "links.txt").read_text(encoding="utf-8").splitlines():
+            if "=" in line:
+                k, v = line.split("=", 1)
+                links[k.strip().lower()] = v.strip()
+    out = []
+    for png in sorted(folder.glob(f"{key}-*.png"), key=num):
+        name, url, pdf = png.stem, links.get(png.stem.lower(), ""), png.with_suffix(".pdf")
+        read = (f'<a class="btn" href="{theme.esc(url)}" target="_blank" rel="noopener">Read more {theme.ICON_ARROW}</a>' if url else "")
+        img = f'<img class="pg-img" src="../../abstract_fig/pages/{png.name}" alt="First page of the paper" />'
+        body = (f'<div class="pg-bar"><a class="btn" href="../../index.html" onclick="if(history.length>1){{history.back();return false}}">'
+                f'&larr; Go back</a>{read}</div>'
+                + (f'<a href="../../abstract_fig/pages/{pdf.name}" target="_blank" rel="noopener">{img}</a>' if pdf.exists() else img))
+        (OUT / "read" / name).mkdir(parents=True, exist_ok=True)
+        (OUT / "read" / name / "index.html").write_text(theme.layout(name.replace("-", " ").title(), "", body, base="../../"), encoding="utf-8")
+        out.append({"slug": name, "title": name.replace("-", " "), "date": "", "link": "", "reading_time": "", "summary": "",
+                    "cover": f"abstract_fig/pages/{png.name}", "brochure": f"read/{name}/index.html"})
+    return out
+
+
+def ga_ribbons(abstracts, card):
+    """Filter buttons + the normal strip + one hidden strip per category made of first-page cards."""
+    if not abstracts:
+        return ""
+
+    def band(items, key, hidden):
+        cards = "".join(card(a, k) for k in range(-(-8 // len(items))) for a in items)
+        return (f'<section class="rb rb-ga" data-ga="{key}" aria-label="Graphical abstracts of papers"'
+                f'{" hidden" if hidden else ""}><div class="rib">{cards}</div></section>')
+
+    out, btns = [band(abstracts, "", False)], []
+    for key, label in GA_FILTERS:
+        items = ga_pages(key)
+        if items:
+            out.append(band(items, key, True))
+            btns.append(f'<button type="button" class="btn ga-f" data-f="{key}" aria-pressed="false">{label}</button>')
+    if not btns:
+        return out[0]
+    bar = f'<div class="ga-filters" role="group" aria-label="Show papers of one category">{"".join(btns)}</div>'
+    js = ("<script>(function(){var bs=[].slice.call(document.querySelectorAll('.ga-f')),ss=[].slice.call(document.querySelectorAll('.rb-ga'));"
+          "bs.forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true',f=on?b.dataset.f:'';"
+          "bs.forEach(function(x){x.setAttribute('aria-pressed',String(x===b&&on))});"
+          "ss.forEach(function(s){s.hidden=s.dataset.ga!==f})})})})();</script>")
+    return f'<div class="ga-wrap">{bar}<div class="ga-strips">{"".join(out)}</div></div>' + js
+
+
 def home_page(posts, news, abstracts=()):
     extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
     methods = [
@@ -270,9 +338,7 @@ def home_page(posts, news, abstracts=()):
         hid = " tabindex=-1 aria-hidden=true" if k else ""
         return (f'<a class="c" href="{a.get("brochure") or "research/" + a["slug"] + "/index.html"}" target="_blank" rel="noopener" aria-label="{theme.esc(a["title"])}"{hid}>'   # card-simple card-direct
                 f'<img src="{a["cover"]}" alt="" decoding="async" /></a>')   # only the brochure, no text
-    ga_cards = [ga_card(a, k) for k in range(-(-8 // max(1, len(abstracts)))) for a in abstracts]
-    ga_ribbon = (f'<section class="rb rb-ga" aria-label="Graphical abstracts of papers"><div class="rib">{"".join(ga_cards)}</div></section>'
-                 if abstracts else "")
+    ga_ribbon = ga_ribbons(abstracts, ga_card)
     return f'''
 <section class="hero">
   <img src="images/hero/fig01-hero.jpg" alt="" width="1910" height="1000" />
