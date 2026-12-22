@@ -1,0 +1,13 @@
+NEW REPOSITORY (browser, no commands)
+1. github.com > New repository. Name: AssetSeis. Public. Create.
+2. Click "uploading an existing file". Unzip this package and drag the 3 files from inside the AssetSeis folder
+   (index.html, og-image.png, README.md) into the page. They must be at the top level, not in a subfolder.
+3. Commit changes.
+4. Settings > Pages > Source: "Deploy from a branch", Branch: main, folder: / (root) > Save.
+5. After 1-2 minutes: https://geophy321.github.io/AssetSeis/
+
+NEW REPOSITORY (commands)
+  cd /path/to/AssetSeis
+  git init -b main && git add . && git commit -m "AssetSeis intro page"
+  git remote add origin git@github.com:Geophy321/AssetSeis.git
+  git push -u origin main
