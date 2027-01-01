@@ -322,15 +322,6 @@ def ga_ribbons(abstracts, card):
 
 def home_page(posts, news, abstracts=()):
     extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
-    methods = [
-        ("DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
-        ("Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
-        ("MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
-        ("GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
-    ]
-    method_cards = "".join(
-        f'''<a class="mc" href="{href}"><h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
-        for title, desc, href in methods)
     nav_cards = "".join(
         f'''<a class="nav-card" href="{href}"><h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
         for href, title, desc in [
@@ -388,13 +379,6 @@ def home_page(posts, news, abstracts=()):
   <a class="big" href="fieldwork/index.html"><img src="images/hero/fig02-research.jpg" alt="" loading="lazy" />{extra_slides}
     <span class="cap">Fieldwork {theme.ICON_ARROW}</span></a>
   {ga_ribbon}
-</section>
-
-<section class="box">
-  <div class="head"><h2>Methods</h2>
-    <div><p>Distributed fibre-optic sensing, passive seismic, surface-wave and radar methods, applied from field deployment through to interpretation.</p>
-    <a class="ghost" href="works/index.html#projects">See projects {theme.ICON_ARROW}</a></div></div>
-  <div class="mcards">{method_cards}</div>
 </section>
 
 '''
