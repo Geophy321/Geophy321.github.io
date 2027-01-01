@@ -323,10 +323,10 @@ def ga_ribbons(abstracts, card):
 def home_page(posts, news, abstracts=()):
     extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
     methods = [
-        ("images/diagrams/fig05-das.svg", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
-        ("images/diagrams/fig06-ambient-noise.svg", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
-        ("images/diagrams/fig07-masw.svg", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
-        ("images/diagrams/fig08-gpr-ert.svg", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
+        ("images/diagrams/fig05-das-still.webp", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
+        ("images/diagrams/fig06-ambient-noise-still.webp", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
+        ("images/diagrams/fig07-masw-still.webp", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
+        ("images/diagrams/fig08-gpr-ert-still.webp", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
     ]
     method_cards = "".join(
         f'''<a class="mc" href="{href}"><div class="tile"><img src="{img}" alt="" loading="lazy" /></div>
