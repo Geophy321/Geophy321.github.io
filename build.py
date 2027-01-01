@@ -117,6 +117,9 @@ EXTRA_CSS = """
 .site-footer{padding-top:18px!important;padding-bottom:22px!important}
 .site-footer .ft-anim{margin-top:0!important;max-width:800px;width:72%}
 .site-footer .ft-bottom{margin-top:10px!important}
+/* Methods: no empty space between its button and the logo box */
+.box.methods{padding-top:clamp(22px,3vw,44px);padding-bottom:clamp(20px,2.4vw,34px)}.box.methods .head{margin-bottom:0}
+main.wrap:has(>.methods:last-child)+.site-footer{margin-top:14px}
 /* phones: round logo on the left, buttons in one line under the name */
 @media (max-width:700px){.site-footer{padding:14px 12px 12px!important}.site-footer .ft-anim{width:100%!important;max-width:none}
 .site-footer .ft-bottom{flex-direction:column-reverse;flex-wrap:nowrap;align-items:stretch;gap:0;margin:0!important}
@@ -381,8 +384,8 @@ def home_page(posts, news, abstracts=()):
   {ga_ribbon}
 </section>
 
-<section class="box">
-  <div class="head" style="margin-bottom:0"><h2>Methods</h2>
+<section class="box methods">
+  <div class="head"><h2>Methods</h2>
     <div><p>Distributed fibre-optic sensing, passive seismic, surface-wave and radar methods, applied from field deployment through to interpretation.</p>
     <a class="ghost" href="works/index.html#projects">See projects {theme.ICON_ARROW}</a></div></div>
 </section>
