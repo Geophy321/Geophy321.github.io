@@ -381,6 +381,12 @@ def home_page(posts, news, abstracts=()):
   {ga_ribbon}
 </section>
 
+<section class="box">
+  <div class="head" style="margin-bottom:0"><h2>Methods</h2>
+    <div><p>Distributed fibre-optic sensing, passive seismic, surface-wave and radar methods, applied from field deployment through to interpretation.</p>
+    <a class="ghost" href="works/index.html#projects">See projects {theme.ICON_ARROW}</a></div></div>
+</section>
+
 '''
 
 
