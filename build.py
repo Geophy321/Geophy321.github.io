@@ -10,6 +10,7 @@ content/posts/YYYY-MM-DD-my-post.md, fill it in, run `python build.py` again
 (or just push — the GitHub Actions workflow does this for you, see README).
 No other file needs to change; the post appears on the Blog page automatically.
 """
+import hashlib
 import json
 import re
 import shutil
@@ -139,6 +140,9 @@ EXTRA_CSS = """
 .rb-ga .c{padding:0!important;gap:0!important;overflow:hidden}
 .rb-ga .c img{flex:1 1 auto;min-height:0;width:100%!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;border-radius:0!important;padding:0!important;background:#fff}
 """
+
+# a change in EXTRA_CSS must change the file's address too, or browsers keep showing the old look
+theme.ASSET_VERSION = hashlib.sha256((theme.CSS + EXTRA_CSS + theme.SCRIPT).encode("utf-8")).hexdigest()[:10]
 
 
 def load_abstracts():
