@@ -323,15 +323,14 @@ def ga_ribbons(abstracts, card):
 def home_page(posts, news, abstracts=()):
     extra_slides = "".join(f'<img src="{p}" alt="" loading="lazy" />' for p in slides.find_paths(ROOT))
     methods = [
-        ("images/diagrams/fig05-das-still.webp", "DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
-        ("images/diagrams/fig06-ambient-noise-still.webp", "Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
-        ("images/diagrams/fig07-masw-still.webp", "MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
-        ("images/diagrams/fig08-gpr-ert-still.webp", "GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
+        ("DAS / DTS / DSS", "Distributed acoustic, temperature and strain sensing on dams, mines and slopes.", "fieldwork/index.html"),
+        ("Ambient noise", "Interferometry and passive seismic monitoring of structures.", "publications/index.html"),
+        ("MASW", "Multichannel analysis of surface waves for shear-wave velocity.", "blog/index.html"),
+        ("GPR &amp; ERT", "Radar and resistivity imaging of caves, landslides and aquifers.", "publications/index.html"),
     ]
     method_cards = "".join(
-        f'''<a class="mc" href="{href}"><div class="tile"><img src="{img}" alt="" loading="lazy" /></div>
-  <h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
-        for img, title, desc, href in methods)
+        f'''<a class="mc" href="{href}"><h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
+        for title, desc, href in methods)
     nav_cards = "".join(
         f'''<a class="nav-card" href="{href}"><h3>{title} {theme.ICON_ARROW}</h3><p>{desc}</p></a>'''
         for href, title, desc in [
