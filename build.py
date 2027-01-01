@@ -114,6 +114,13 @@ EXTRA_CSS = """
 .site-footer{padding-top:18px!important;padding-bottom:22px!important}
 .site-footer .ft-anim{margin-top:0!important;max-width:800px;width:72%}
 .site-footer .ft-bottom{margin-top:10px!important}
+/* phones: round logo on the left, buttons in one line under the name */
+@media (max-width:700px){.site-footer{padding:14px 12px 12px!important}.site-footer .ft-anim{width:100%!important;max-width:none}
+.site-footer .ft-bottom{flex-direction:column-reverse;flex-wrap:nowrap;align-items:stretch;gap:0;margin:0!important}
+.site-footer .ft-icons{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:3px;max-width:270px;margin:-5.2% 3% 0 32.5%}
+.site-footer .ft-icons a:not(.ghost),.site-footer .ft-icons .ft-chat{width:32px;height:32px;flex:none}
+.site-footer .ft-icons .ghost.light{font-size:13px;padding:0 9px;height:32px}
+.site-footer p.ft-legal{margin:max(8px,calc(5.2% - 26px)) 0 0!important;text-align:center!important;font-size:12px}}
 /* wide screens: the logo fills the box, and the links sit under its name */
 @media (min-width:1100px){.site-footer{position:relative}.site-footer .ft-anim{width:100%;max-width:1500px}
 .site-footer .ft-bottom{position:absolute;right:max(38px,calc(50% - 750px));bottom:24px;width:min(calc((100% - 76px)*.63),945px);margin:0!important;flex-wrap:nowrap;gap:16px}.site-footer .ft-icons{flex-wrap:nowrap;gap:12px}}
