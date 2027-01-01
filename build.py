@@ -110,9 +110,13 @@ EXTRA_CSS = """
 .pg-bar{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 20px}
 .pg-img{display:block;width:100%;max-width:860px;margin:0 auto;border-radius:12px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.18)}
 @media (max-width:700px){.ga-filters{justify-content:center;padding:16px 12px 0}.ga-f{padding:9px 15px;font-size:13px}}
-/* footer: no empty space above the HydroResearch logo */
-.site-footer{padding-top:clamp(14px,2vw,28px)!important}
-.site-footer .ft-anim{margin-top:0!important}
+/* footer: low box, filled by the AssetSeis logo */
+.site-footer{padding-top:18px!important;padding-bottom:22px!important}
+.site-footer .ft-anim{margin-top:0!important;max-width:800px;width:72%}
+.site-footer .ft-bottom{margin-top:10px!important}
+/* wide screens: the logo fills the box, and the links sit under its name */
+@media (min-width:1100px){.site-footer{position:relative}.site-footer .ft-anim{width:100%;max-width:1500px}
+.site-footer .ft-bottom{position:absolute;right:max(38px,calc(50% - 750px));bottom:24px;width:min(calc((100% - 76px)*.63),945px);margin:0!important;flex-wrap:nowrap;gap:16px}.site-footer .ft-icons{flex-wrap:nowrap;gap:12px}}
 /* article cards: brochure picture, top part */
 .rb-ga .c img{aspect-ratio:4/3!important;object-fit:cover!important;object-position:top center!important;background:#fff}
 /* paper page: brochure thumbnail, click opens it large */
@@ -344,7 +348,6 @@ def home_page(posts, news, abstracts=()):
   <img src="images/hero/fig01-hero.jpg" alt="" width="1910" height="1000" />
   <div class="hero-txt">
     <p>Geophysicist working on fibre-optic sensing, passive seismic methods and geohazard monitoring of infrastructure.</p>
-    <a class="btn" href="files/cv.pdf" target="_blank" rel="noopener">Download CV</a>
   </div>
 </section>
 

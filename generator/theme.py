@@ -66,10 +66,7 @@ SOCIAL = {
 def footer_html(base):
     return f'''
 <footer class="site-footer">
-  <img class="ft-anim" data-t="teal" src="{base}images/logos/hydroresearch-logo-animated-teal.svg" alt="HydroResearch" width="1055" height="450" />
-  <img class="ft-anim" data-t="coffee" src="{base}images/logos/hydroresearch-logo-animated-coffee.svg" alt="HydroResearch" width="1055" height="450" />
-  <img class="ft-anim" data-t="camera" src="{base}images/logos/hydroresearch-logo-animated-camera.svg" alt="HydroResearch" width="1055" height="450" />
-  <img class="ft-anim" data-t="cabin" src="{base}images/logos/hydroresearch-logo-animated-cabin.svg" alt="HydroResearch" width="1055" height="450" />
+  <img class="ft-anim" src="{base}images/logos/assetseis-logo-animated.svg" alt="AssetSeis" width="1004" height="370" />
   <div class="ft-bottom">
     <p class="ft-legal">&copy; 2026 Yawar Hussain. All Rights Reserved.</p>
     <div class="ft-icons">

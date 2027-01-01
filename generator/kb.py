@@ -141,7 +141,7 @@ FAQS = [
      "Stockholm, Sweden. Fieldwork has taken place in Sweden, Italy, Belgium, Spain, Brazil and the United States.",
      "fieldwork/", "where based location live stockholm sweden country city"),
     ("Do you have a CV?",
-     "Yes, the CV button on the home page opens it as a PDF.",
+     "Yes, it opens as a PDF.",
      "files/cv.pdf", "cv resume curriculum vitae download"),
 ]
 
