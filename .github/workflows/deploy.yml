@@ -4,9 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"   # Mondays: new citation numbers
 
 permissions:
-  contents: read
+  contents: write   # saves the citation numbers
   pages: write
   id-token: write
 
@@ -28,6 +30,16 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Update citation numbers
+        if: github.event_name != 'push'
+        run: |
+          python generator/metrics.py || { echo "::warning::OpenAlex could not be read, keeping the last numbers"; exit 0; }
+          git diff --quiet content/metrics.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update citation numbers from OpenAlex" content/metrics.json
+          git push
 
       - name: Build site
         run: python build.py

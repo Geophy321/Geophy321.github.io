@@ -26,7 +26,9 @@ import theme
 import slides
 import data
 import kb
+import metrics
 
+OPENALEX = "https://openalex.org/A5057792760"
 ROOT = Path(__file__).parent
 OUT = ROOT / "dist"
 POSTS_DIR = ROOT / "content/posts"
@@ -354,6 +356,7 @@ def home_page(posts, news, abstracts=()):
         return (f'<a class="c" href="{a.get("brochure") or "research/" + a["slug"] + "/index.html"}" target="_blank" rel="noopener" aria-label="{theme.esc(a["title"])}"{hid}>'   # card-simple card-direct
                 f'<img src="{a["cover"]}" alt="" decoding="async" /></a>')   # only the brochure, no text
     ga_ribbon = ga_ribbons(abstracts, ga_card)
+    m = metrics.load()
     return f'''
 <section class="hero">
   <img src="images/hero/fig01-hero.jpg" alt="" width="1910" height="1000" />
@@ -375,8 +378,8 @@ def home_page(posts, news, abstracts=()):
   <div class="stats">
     <div class="stat"><div class="n">15+</div><div class="l">Years of experience</div></div>
     <div class="stat"><div class="n">35+</div><div class="l">Peer-reviewed papers</div></div>
-    <div class="stat"><div class="n">19</div><div class="l">H-index (Scopus)</div></div>
-    <div class="stat"><div class="n">1284</div><div class="l">Citations (Scopus)</div></div>
+    <div class="stat"><div class="n">{m["h_index"]}</div><div class="l">H-index (<a href="{OPENALEX}" target="_blank" rel="noopener">OpenAlex</a>)</div></div>
+    <div class="stat"><div class="n">{m["citations"]}</div><div class="l">Citations (<a href="{OPENALEX}" target="_blank" rel="noopener">OpenAlex</a>)</div></div>
   </div>
 </section>
 
@@ -462,9 +465,10 @@ investigations across Sweden, Italy, Belgium, Spain, Brazil and the United State
 
 
 def publications_page():
+    m = metrics.load()
     return f'''
 <h3 class="page-heading">Publications</h3>
-<p class="para">35+ peer-reviewed papers (Scopus H-index 19, 1284 citations), grouped by topic.</p>
+<p class="para">35+ peer-reviewed papers, grouped by topic. {m["citations"]} citations and an H-index of {m["h_index"]} on <a href="{OPENALEX}" target="_blank" rel="noopener">OpenAlex</a>, updated weekly. See also <a href="https://www.scopus.com/authid/detail.uri?authorId=57190981199" target="_blank" rel="noopener">Scopus</a> and <a href="{theme.SOCIAL["scholar"]}" target="_blank" rel="noopener">Google Scholar</a>.</p>
 {theme.pubs_accordion(data.PUBLICATIONS)}
 '''
 

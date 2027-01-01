@@ -8,6 +8,7 @@ import html
 import re
 
 import data
+import metrics
 
 # Keep in sync with the Work paragraph on the home page (build.py: home_page).
 ABOUT = (
@@ -39,7 +40,7 @@ FAQS = [
      "Rates depend on the task, scope and location, so please email Yawar with the details for a quote.",
      "mailto:yawar.pgn@gmail.com", "rate rates price pricing cost fee fees charge quote budget salary"),
     ("Can you help with scientific writing?",
-     "Yawar has authored 35+ peer-reviewed papers (H-index 19 on Scopus) and acts as editor or reviewer for journals including Seismica, IJEEG, Discover Geosciences and Frontiers in Earth Science. Enquiries about scientific writing or manuscript feedback are welcome by email.",
+     "Yawar has authored 35+ peer-reviewed papers (H-index {H_INDEX} on OpenAlex) and acts as editor or reviewer for journals including Seismica, IJEEG, Discover Geosciences and Frontiers in Earth Science. Enquiries about scientific writing or manuscript feedback are welcome by email.",
      "publications/", "writing write manuscript review my paper reviewer editing editor proofreading feedback thesis grant proposal"),
     ("Can you run courses, workshops or teaching?",
      "Teaching experience includes a seismology seminar at the University of Texas at Dallas, a graduate course on structural health monitoring, and a Postdoctoral Teaching Certificate. Enquiries about courses and workshops are welcome by email.",
@@ -63,7 +64,7 @@ FAQS = [
      "University of Texas at Dallas (USA), Sapienza University of Rome (Italy), University of Brasilia (Brazil), University of Liege (Belgium), Clemson University (USA) and CECAV-ICMBio (Brazil).",
      "works/", "previous employers universities institutions postdoc postdoctoral worked history employment"),
     ("How many publications do you have?",
-     "Over 35 peer-reviewed publications, an H-index of 19 and 1284 citations (Scopus), in climate and water resources, geophysics for geohazards, hydrogeophysics and karst studies.",
+     "Over 35 peer-reviewed publications, an H-index of {H_INDEX} and {CITATIONS} citations (OpenAlex), in climate and water resources, geophysics for geohazards, hydrogeophysics and karst studies.",
      "publications/", "publications papers articles h-index hindex citations scopus scholar how many number metrics"),
     ("What do you research?",
      "Near-surface geophysics and infrastructure hazard monitoring: fibre-optic sensing, passive seismic methods, landslides and slope instability, karst and caves, volcanic flank instability, groundwater, and archaeological and monumental structure stability.",
@@ -157,8 +158,9 @@ def build_kb(posts, news):
         kb.append({"t": title, "x": text, "u": url, "k": tags, "f": 1 if faq else 0})
 
     add("About Yawar Hussain", ABOUT, "", "about who biography background introduction profile summary")
+    m = metrics.load()
     for q, a, u, tags in FAQS:
-        add(q, a, u, tags, faq=True)
+        add(q, a.replace("{H_INDEX}", str(m["h_index"])).replace("{CITATIONS}", str(m["citations"])), u, tags, faq=True)
     for bold, desc in data.EMPLOYMENT:
         add(bold.rstrip(":, ").strip(), desc.strip(), "works/", "employment job position role career work experience")
     for _icon, title, desc in data.PROJECTS:
